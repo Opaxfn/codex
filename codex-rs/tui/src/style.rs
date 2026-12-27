@@ -146,6 +146,9 @@ pub(crate) fn table_separator_style() -> Style {
 
 /// Returns the shared accent style for active or selected TUI controls.
 pub(crate) fn accent_style() -> Style {
+    if crate::appearance::accent().is_some() {
+        return accent_style_for(default_bg());
+    }
     if matches!(
         effective_stdout_color_level(),
         StdoutColorLevel::TrueColor | StdoutColorLevel::Ansi256
@@ -279,11 +282,7 @@ fn user_message_accent_color_for(
     background: Option<(u8, u8, u8)>,
     level: StdoutColorLevel,
 ) -> Color {
-    let preferred = if background.is_some_and(is_light) {
-        LIGHT_BG_ACCENT_RGB
-    } else {
-        UI_ACCENT
-    };
+    let preferred = preferred_accent(background);
     let surface = background.and_then(|background| {
         match crate::terminal_palette::best_color_for_level(user_message_bg_rgb(background), level)
         {
@@ -349,12 +348,16 @@ pub(crate) fn accent_style_for(terminal_bg: Option<(u8, u8, u8)>) -> Style {
     Style::default().fg(accent_color_for(terminal_bg)).bold()
 }
 
-fn accent_color_for(terminal_bg: Option<(u8, u8, u8)>) -> Color {
-    let preferred = if terminal_bg.is_some_and(is_light) {
+fn preferred_accent(background: Option<(u8, u8, u8)>) -> (u8, u8, u8) {
+    crate::appearance::accent().unwrap_or(if background.is_some_and(is_light) {
         LIGHT_BG_ACCENT_RGB
     } else {
         UI_ACCENT
-    };
+    })
+}
+
+fn accent_color_for(terminal_bg: Option<(u8, u8, u8)>) -> Color {
+    let preferred = preferred_accent(terminal_bg);
     contrast::foreground(preferred, terminal_bg, effective_stdout_color_level())
 }
 

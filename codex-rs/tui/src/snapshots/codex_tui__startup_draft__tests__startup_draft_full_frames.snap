@@ -1,41 +1,40 @@
 ---
 source: tui/src/startup_draft_tests.rs
-assertion_line: 144
 expression: "snapshots.join(\"\\n---\\n\")"
 ---
 empty (48 columns):
 
-  >_ OpenAI Codex (v<VERSION>)
+  >_ t3cli (v<VERSION>)
      loading
 
 
-› Ask Codex to do anything
+› Ask t3cli to do anything
 
   ? for shortcuts
 ---
 configured (48 columns):
 
-  >_ OpenAI Codex (v<VERSION>)
+  >_ t3cli (v<VERSION>)
      workspace
 
 
-› Ask Codex to do anything
+› Ask t3cli to do anything
 
   ? for shortcuts
 ---
 resuming (48 columns):
 
-  >_ OpenAI Codex (v<VERSION>)
+  >_ t3cli (v<VERSION>)
      loading
   Resuming session…
 
-› Ask Codex to do anything
+› Ask t3cli to do anything
 
   ? for shortcuts
 ---
 forking (48 columns):
 
-  >_ OpenAI Codex (v<VERSION>)
+  >_ t3cli (v<VERSION>)
      loading
   Forking session…
 
@@ -44,7 +43,7 @@ forking (48 columns):
 ---
 multiline (48 columns):
 
-  >_ OpenAI Codex (v<VERSION>)
+  >_ t3cli (v<VERSION>)
      loading
 
 
@@ -54,7 +53,7 @@ multiline (48 columns):
 ---
 narrow (18 columns):
 
-  >_ OpenAI Codex…
+  >_ t3cli (v0.0.…
      loading
 
 

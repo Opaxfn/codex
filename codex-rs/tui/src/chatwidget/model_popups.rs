@@ -3,7 +3,10 @@
 //! These surfaces are tightly related because changing one often redirects
 //! into another, especially while Plan mode is active.
 
+use super::model_favorites;
 use super::session_model_selection::PickerScope;
+use crate::bottom_pane::SearchMode;
+use crate::bottom_pane::SelectionSecondaryAction;
 use super::*;
 use crate::model_catalog::LUNA_RESERVE_MODEL;
 use crate::update_versions::ServerVersionNoticeKind;
@@ -304,6 +307,11 @@ impl ChatWidget {
             return;
         }
 
+        let favorites = model_favorites::load(self.config.codex_home.as_path());
+        let mut presets = presets;
+        // Stable sort: favorites move up, everything else keeps the catalog order.
+        presets.sort_by_key(|preset| !favorites.contains(&preset.model));
+
         let mut items: Vec<SelectionItem> = Vec::new();
         let model_ids = presets.iter().map(|preset| preset.model.clone()).collect();
         let (current_model, _) = self.selected_model_and_effort();
@@ -326,13 +334,39 @@ impl ChatWidget {
                     model: preset_for_event,
                 }));
             })];
+            let secondary_action = direct_effort.and_then(|effort| {
+                self.session_model_shortcut(preset.model.clone(), Some(effort))
+            });
+            let is_favorite = favorites.contains(&preset.model);
+            // The description column already names the provider, so drop it from the name.
+            let name = description
+                .as_deref()
+                .and_then(|provider| preset.display_name.strip_prefix(provider))
+                .and_then(|rest| rest.strip_prefix(": "))
+                .unwrap_or(&preset.display_name)
+                .to_string();
+            let model = preset.model.clone();
             items.push(SelectionItem {
-                name: preset.display_name.clone(),
+                search_value: Some(preset.display_name.clone()),
+                name,
+                // Only indent once something is starred.
+                name_prefix_spans: match (is_favorite, favorites.is_empty()) {
+                    (true, _) => vec!["★ ".into()],
+                    (false, false) => vec!["  ".into()],
+                    (false, true) => Vec::new(),
+                },
+                favorite_action: Some(SelectionSecondaryAction {
+                    key: key_hint::plain(KeyCode::Char('f')),
+                    footer_hint: Line::default(),
+                    action: Box::new(move |tx| {
+                        tx.send(AppEvent::ToggleFavoriteModel {
+                            model: model.clone(),
+                        });
+                    }),
+                }),
                 description,
                 is_current,
-                secondary_action: direct_effort.and_then(|effort| {
-                    self.session_model_shortcut(preset.model.clone(), Some(effort))
-                }),
+                secondary_action,
                 actions,
                 dismiss_on_select: single_supported_effort,
                 dismiss_parent_on_child_accept: !single_supported_effort,
@@ -340,16 +374,43 @@ impl ChatWidget {
             });
         }
 
-        let header = self.model_menu_header("Select Model and Effort", "");
+        let header = self.model_menu_header("Select Model and Effort", "f favorite · / search");
         self.show_model_selection_view(
             model_ids,
             SelectionViewParams {
                 view_id: Some(view_id),
                 items,
                 header,
+                is_searchable: true,
+                // Search opens on `/`, so `s`, `f` and number keys keep working.
+                search_mode: SearchMode::OnDemand(key_hint::plain(KeyCode::Char('/'))),
+                search_placeholder: Some("Search models".to_string()),
+                max_visible_rows: 14,
                 ..SelectionViewParams::picker()
             },
         );
+    }
+
+    pub(crate) fn toggle_favorite_model(&mut self, model: &str) {
+        if let Err(err) = model_favorites::toggle(self.config.codex_home.as_path(), model) {
+            self.add_error_message(format!("Could not save favorite models: {err}"));
+            return;
+        }
+        // Rebuild whichever picker is open. The highlight stays on the same model.
+        let view_id = [MODEL_SELECTION_VIEW_ID, ALL_MODELS_SELECTION_VIEW_ID]
+            .into_iter()
+            .find(|id| self.bottom_pane.selected_index_for_present_view(id).is_some());
+        let Some(view_id) = view_id else {
+            return;
+        };
+        let presets = self
+            .model_catalog
+            .try_list_models()
+            .unwrap_or_default()
+            .into_iter()
+            .filter(|preset| preset.show_in_picker && !Self::is_auto_model(&preset.model))
+            .collect();
+        self.open_all_models_popup_with_view_id(presets, view_id);
     }
 
     fn model_selection_actions(

@@ -190,7 +190,7 @@ impl App {
             AppServerTarget::Embedded | AppServerTarget::LocalDaemon { .. }
         ) {
             self.chat_widget
-                .add_error_message("Dot conversations require a local Codex session.".into());
+                .add_error_message("Dot conversations require a local t3cli session.".into());
             return;
         }
         let source = self.current_displayed_thread_id();

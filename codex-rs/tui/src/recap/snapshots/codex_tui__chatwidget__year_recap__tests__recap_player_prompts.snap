@@ -4,7 +4,7 @@ expression: "screens.join(\"\\n---\\n\")"
 ---
     2026
 
-    Codex Recap
+    t3cli Recap
 
     Based on sessions saved on this device.
 
@@ -16,7 +16,7 @@ expression: "screens.join(\"\\n---\\n\")"
 
   2026
 
-  Codex Recap
+  t3cli Recap
 
   Based on sessions saved
   on this device.

@@ -517,13 +517,13 @@ async fn reconnect_restores_history_permissions_and_resumes_unsent_input() -> Re
             .lines()
             .filter(|line| {
                 line.contains("Couldn't confirm whether")
-                    || line.contains("background Codex service")
+                    || line.contains("background t3cli service")
             })
             .collect::<Vec<_>>()
             .join("\n");
         if deferred_notice {
             assert_snapshot!(notices, @r###"
-⚠ A background Codex service is running v2.0.0, older than your Codex CLI
+⚠ A background t3cli service is running v2.0.0, older than your t3cli v2.1.0.
 "###);
         } else if edit_offline {
             assert!(notices.contains("unacknowledged prompt"));
@@ -705,7 +705,7 @@ async fn reconnect_reconciles_offscreen_pending_profile_before_restoring_permiss
         .collect::<Vec<_>>();
     assert_snapshot!(choices.join("\n"), @r"
       /compact  summarize conversation to prevent hitting the context limit
-    › /config   configure Codex preferences
+    › /config   configure t3cli preferences
     ");
     app.handle_tui_event(&mut tui, &mut session, TuiEvent::Key(KeyCode::Tab.into()))
         .await?;

@@ -1165,6 +1165,18 @@ impl App {
             welcome = Some((first, action));
             welcome_tick = delay;
         }
+        let launcher_tick = if connecting {
+            None
+        } else {
+            chat_widget
+                .empty_state_animation
+                .borrow_mut()
+                .render_launcher_page(
+                    view.remaining_area(),
+                    frame.buffer,
+                    MotionMode::from_animations_enabled(settings.animations),
+                )
+        };
         let blossom_tick = chat_widget
             .empty_state_animation
             .borrow_mut()
@@ -1231,7 +1243,7 @@ impl App {
             needs_redraw,
             delayed_frames: [
                 feedback_tick,
-                blossom_tick,
+                blossom_tick.or(launcher_tick),
                 (animating || loading).then_some(Duration::from_millis(50)),
             ],
         }

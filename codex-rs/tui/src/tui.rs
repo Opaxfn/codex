@@ -1805,7 +1805,8 @@ impl Tui {
             terminal.draw_with_size(screen_size, &mut self.retained_images, |frame| {
                 draw_fn(frame);
                 self.shortcut_hud_area = self.shortcut_hud.as_ref().map(|hud| hud.paint(frame));
-            })
+            })?;
+            self.paint_appearance(screen_size)
         })??;
         Ok(())
     }
@@ -1947,9 +1948,27 @@ impl Tui {
             terminal.draw_with_size(screen_size, &mut self.retained_images, |frame| {
                 draw_fn(frame);
                 self.shortcut_hud_area = hud.as_ref().map(|hud| hud.paint(frame));
-            })
+            })?;
+            self.paint_appearance(screen_size)
         })??;
         Ok(())
+    }
+
+    /// Themes and background images only suit a session that owns the whole screen.
+    fn paint_appearance(&mut self, screen_size: Size) -> Result<()> {
+        if !self.owned_screen || !self.is_alt_screen_active() {
+            return Ok(());
+        }
+        let clears = self.terminal.clears;
+        let frames = self.frame_requester.clone();
+        crate::appearance::paint(
+            self.terminal.backend_mut(),
+            screen_size,
+            clears,
+            move || {
+                frames.schedule_frame();
+            },
+        )
     }
 
     fn pending_viewport_area(&mut self, screen_size: Size) -> Result<Option<Rect>> {

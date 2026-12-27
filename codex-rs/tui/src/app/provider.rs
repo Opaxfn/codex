@@ -36,7 +36,7 @@ const LOADING_VIEW: &str = "model_provider_loading";
 pub(super) const LIST_VIEW: &str = "model_provider_list";
 pub(crate) const CREATE_CUSTOM_PROVIDER: &str = "Create a custom provider or gateway";
 pub(crate) const MODEL_LIST_RESTART_HINT: &str =
-    "Restart Codex to refresh /model. Use /exit, then run codex again.";
+    "Restart t3cli to refresh /model. Use /exit, then run t3cli again.";
 
 #[derive(Debug)]
 pub(crate) enum Event {

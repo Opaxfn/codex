@@ -14,7 +14,7 @@ pub(crate) struct DeliveredPromptCell {
 impl DeliveredPromptCell {
     pub(crate) fn new(source_thread_id: &str, markdown: String) -> Self {
         Self {
-            heading: format!("Sent by Codex from task {source_thread_id}"),
+            heading: format!("Sent by t3cli from task {source_thread_id}"),
             markdown,
         }
     }

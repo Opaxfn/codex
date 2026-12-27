@@ -2358,3 +2358,48 @@ fn live_search_group_keeps_its_summary_in_the_parked_pane() {
         • Declined
     ");
 }
+
+#[test]
+fn scrolling_past_the_top_stays_still_below_a_hidden_session_header() {
+    let long = (0..30)
+        .map(|line| format!("line {line}"))
+        .collect::<Vec<_>>()
+        .join("\n");
+    let cells = vec![cell(""), cell("first message"), cell(long)];
+    let mut view = TranscriptView {
+        history: TranscriptHistoryState::Complete,
+        ..Default::default()
+    };
+    render(&mut view, &cells, /*width*/ 40, /*height*/ 10);
+    for _ in 0..20 {
+        view.scroll_rows(&cells, /*rows*/ -3);
+        render(&mut view, &cells, /*width*/ 40, /*height*/ 10);
+    }
+    let top = text(&render(
+        &mut view, &cells, /*width*/ 40, /*height*/ 10,
+    ));
+    assert!(top.starts_with("first message"), "{top}");
+    for rows in [-1, -3, -1, -1] {
+        view.scroll_rows(&cells, rows);
+        let after = text(&render(
+            &mut view, &cells, /*width*/ 40, /*height*/ 10,
+        ));
+        assert_eq!(after, top);
+    }
+
+    // A conversation that fits has nowhere to scroll, so it keeps following.
+    let cells = &cells[..2];
+    let mut view = TranscriptView {
+        history: TranscriptHistoryState::Complete,
+        ..Default::default()
+    };
+    let before = text(&render(
+        &mut view, cells, /*width*/ 40, /*height*/ 10,
+    ));
+    view.scroll_rows(cells, /*rows*/ -3);
+    let after = text(&render(
+        &mut view, cells, /*width*/ 40, /*height*/ 10,
+    ));
+    assert_eq!(after, before);
+    assert!(view.is_following());
+}

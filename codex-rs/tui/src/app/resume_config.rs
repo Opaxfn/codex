@@ -131,7 +131,10 @@ impl App {
             );
             return Err(AppRunControl::Continue);
         };
+        // A launcher's server always resumes a thread in its own folder with its own permissions,
+        // so the folder chosen for new threads does not apply here.
         if matches!(target, AppServerTarget::Remote { .. })
+            && crate::projects::launcher_command().is_none()
             && let Some(requested) = self
                 .harness_overrides
                 .cwd

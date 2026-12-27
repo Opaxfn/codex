@@ -1684,6 +1684,9 @@ impl App {
             AppEvent::OpenAdvancedReasoningPopup { model } => {
                 self.chat_widget.open_advanced_reasoning_popup(model);
             }
+            AppEvent::ToggleFavoriteModel { model } => {
+                self.chat_widget.toggle_favorite_model(&model);
+            }
             AppEvent::OpenAllModelsPopup => {
                 self.chat_widget.open_all_models_popup();
             }
@@ -2275,6 +2278,9 @@ impl App {
             AppEvent::SendConfigTestNotification { generation } => {
                 self.send_config_notification_test(tui, generation)
             }
+            AppEvent::OpenAppearance(menu) => {
+                self.chat_widget.open_appearance_menu(menu);
+            }
             AppEvent::SyntaxThemePreviewed => {
                 self.refresh_status_line();
                 tui.frame_requester().schedule_frame();
@@ -2379,6 +2385,7 @@ impl App {
             | AppEvent::ContinueMisalignment(..)
             | AppEvent::ChooseNewSessionCheckout { .. }
             | AppEvent::NewSession { .. }
+            | AppEvent::OpenProject { .. }
             | AppEvent::NewSessionInCurrentWorktree { .. }
             | AppEvent::ContinueProviderChat { .. }
             | AppEvent::StartupThreadStarted { .. }

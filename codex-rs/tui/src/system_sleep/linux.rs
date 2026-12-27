@@ -180,7 +180,7 @@ async fn observe(sender: &SystemSleepSender, generation: u64) -> zbus::Result<()
                 "Inhibit",
                 &(
                     "sleep",
-                    "Codex",
+                    "t3cli",
                     "Record active voice sessions before system sleep",
                     "delay",
                 ),

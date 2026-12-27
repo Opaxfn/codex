@@ -338,7 +338,7 @@ impl App {
                         "Use /daemon → Restart background server to refresh /model."
                     }
                     Some(_) => "Restart the app server to refresh /model.",
-                    None => "Restart Codex to refresh /model.",
+                    None => "Restart t3cli to refresh /model.",
                 };
                 format!("{name} settings changed. The model list may be out of date. {restart}")
             }

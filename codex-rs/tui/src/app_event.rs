@@ -768,6 +768,14 @@ pub(crate) enum AppEvent {
         name: Option<String>,
     },
 
+    /// Open one of the launcher's colour and background menus.
+    OpenAppearance(crate::appearance::menus::Menu),
+
+    /// Start a new session in another project's folder on the server.
+    OpenProject {
+        root: PathBuf,
+    },
+
     /// Resolve the /new host before offering choices about the displayed checkout.
     ChooseNewSessionCheckout {
         name: Option<String>,
@@ -1880,6 +1888,11 @@ pub(crate) enum AppEvent {
 
     /// Open the full model picker (non-auto models).
     OpenAllModelsPopup,
+
+    /// Star or unstar a model in the model picker.
+    ToggleFavoriteModel {
+        model: String,
+    },
 
     /// Open the confirmation prompt before enabling full access mode.
     OpenFullAccessConfirmation {

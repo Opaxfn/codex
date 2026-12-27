@@ -107,7 +107,7 @@ pub fn default_colors() -> Option<DefaultColors> {
         return colors;
     }
 
-    imp::default_colors()
+    crate::appearance::colors().or_else(imp::default_colors)
 }
 
 /// Scope a terminal palette (or its absence) to the current test thread while rendering a widget.

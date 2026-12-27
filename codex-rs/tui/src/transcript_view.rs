@@ -1008,6 +1008,23 @@ impl TranscriptView {
         {
             return;
         }
+        // An empty first entry, such as a hidden session header, leaves a separator above the
+        // first message. Everything is already on screen when following starts there.
+        let first = self.next_nonempty(cells, /*index*/ 0);
+        let at_first_message = |view: &mut Self, (index, row): (usize, usize)| {
+            let index = view.next_nonempty(cells, index).unwrap_or(index);
+            first.is_some_and(|first| first > 0 && index <= first)
+                && view
+                    .layout(cells, index)
+                    .is_some_and(|layout| row <= usize::from(layout.separated))
+        };
+        if rows < 0
+            && self.is_following()
+            && !self.history.has_unloaded_history()
+            && at_first_message(self, start)
+        {
+            return;
+        }
         if (index, row) != start
             && let Some(selection) = &mut self.selection
         {
@@ -1046,6 +1063,12 @@ impl TranscriptView {
                 if self.history_scroll == HistoryScroll::Idle {
                     self.history_scroll = HistoryScroll::Waiting;
                 }
+                first_row
+            } else if rows < 0
+                && !self.history.has_unloaded_history()
+                && layout.dot_frame.is_none()
+                && at_first_message(self, (index, row))
+            {
                 first_row
             } else {
                 row

@@ -197,6 +197,8 @@ impl PaletteSource {
                     *pending -= 1;
                 }
                 if let Some(colors) = std::mem::take(&mut self.replies).colors()
+                    // While a theme is on, the terminal reports the theme's colours, not its own.
+                    && crate::appearance::colors().is_none()
                     && set_default_colors(Some(colors))
                 {
                     self.frames.schedule_frame();

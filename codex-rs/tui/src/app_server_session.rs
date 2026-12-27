@@ -1049,6 +1049,11 @@ impl AppServerSession {
         self
     }
 
+    /// Moves later threads to another server folder and returns the previous one.
+    pub(crate) fn replace_remote_cwd_override(&mut self, cwd: Option<PathBuf>) -> Option<PathBuf> {
+        std::mem::replace(&mut self.remote_cwd_override, cwd)
+    }
+
     pub(crate) fn remote_cwd_override(&self) -> Option<&std::path::Path> {
         self.remote_cwd_override.as_deref()
     }

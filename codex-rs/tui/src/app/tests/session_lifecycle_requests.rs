@@ -5790,7 +5790,7 @@ async fn read_only_history_hides_the_statusline_until_interactive_resume() -> Re
     assert!(app.terminal_resume_candidate().await.is_none());
     let footer = render_bottom_popup(&app.chat_widget, /*width*/ 100);
     insta::assert_snapshot!(footer, @r"
-    › Ask Codex to do anything
+    › Ask t3cli to do anything
 
       ? for shortcuts
     ");
@@ -8554,7 +8554,7 @@ async fn underfilled_scrollback_fetches_older_pages_without_opening_the_transcri
         overlay.set_highlight_cell(Some(0));
         let partial = render_overlay(overlay);
         assert!(partial.contains("Earlier messages available."));
-        assert!(!partial.contains("OpenAI Codex"));
+        assert!(!partial.contains("t3cli"));
         assert!(!partial.contains("This is a test announcement"));
         assert!(!partial.contains('%'));
 
@@ -8564,7 +8564,7 @@ async fn underfilled_scrollback_fetches_older_pages_without_opening_the_transcri
         )?;
         let loading = render_overlay(overlay);
         assert!(loading.contains("Loading earlier messages…"));
-        assert!(!loading.contains("OpenAI Codex"));
+        assert!(!loading.contains("t3cli"));
         assert!(!loading.contains('%'));
     } else {
         panic!("expected transcript overlay");

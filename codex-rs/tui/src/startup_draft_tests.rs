@@ -434,7 +434,7 @@ async fn first_startup_frame_caps_the_draft_without_resizing_the_viewport() -> a
             );
             pump.motion = crate::motion::MotionMode::Reduced;
             pump.max_conversation_width = Some(80);
-            for (text, line) in [("", "Ask Codex"), (&draft, "› draft")] {
+            for (text, line) in [("", "Ask t3cli"), (&draft, "› draft")] {
                 pump.bottom_pane.insert_str(text);
                 pump.show(&mut tui)?;
 
@@ -485,7 +485,7 @@ async fn first_startup_frame_caps_the_draft_without_resizing_the_viewport() -> a
 
 #[tokio::test]
 async fn startup_draft_hydrates_its_header_without_moving_the_composer() {
-    let codex_home = tempfile::tempdir().expect("create temporary Codex home");
+    let codex_home = tempfile::tempdir().expect("create temporary t3cli home");
     let config = ConfigBuilder::default()
         .codex_home(codex_home.path().to_path_buf())
         .build()
@@ -825,7 +825,7 @@ async fn startup_draft_preserves_windows_altgr_text_input() {
 
 #[tokio::test]
 async fn startup_draft_applies_paste_burst_preferences_without_losing_buffered_input() {
-    let codex_home = tempfile::tempdir().expect("create temporary Codex home");
+    let codex_home = tempfile::tempdir().expect("create temporary t3cli home");
     let config = ConfigBuilder::default()
         .codex_home(codex_home.path().to_path_buf())
         .build()
@@ -874,7 +874,7 @@ async fn startup_draft_applies_paste_burst_preferences_without_losing_buffered_i
 
 #[tokio::test]
 async fn startup_draft_applies_super_editor_keymap_without_inserting_pending_newline() {
-    let codex_home = tempfile::tempdir().expect("create temporary Codex home");
+    let codex_home = tempfile::tempdir().expect("create temporary t3cli home");
     let config = ConfigBuilder::default()
         .codex_home(codex_home.path().to_path_buf())
         .build()
@@ -971,7 +971,7 @@ async fn startup_draft_waits_for_onboarding_before_accepting_input() {
         ]
         .into_iter(),
     );
-    let codex_home = tempfile::tempdir().expect("create an existing custom Codex home");
+    let codex_home = tempfile::tempdir().expect("create an existing custom t3cli home");
     std::fs::write(codex_home.path().join("history.jsonl"), "")
         .expect("create existing startup history");
     let system_config_path = codex_utils_absolute_path::AbsolutePathBuf::from_absolute_path(

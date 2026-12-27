@@ -31,9 +31,9 @@ pub(super) fn background_terminals_blocker(
                             || source.message.contains("unknown method"))) =>
         {
             Some(if features.enabled(Feature::DaemonUpdates) {
-                "The local Codex service cannot check background terminals. Run `codex app-server daemon update`, then restart Codex.".to_string()
+                "The local t3cli service cannot check background terminals. Run `codex app-server daemon update`, then restart t3cli.".to_string()
             } else {
-                "The local Codex service cannot check background terminals. Contact your administrator to update it.".to_string()
+                "The local t3cli service cannot check background terminals. Contact your administrator to update it.".to_string()
             })
         }
         Err(_) => Some(format!(
@@ -307,7 +307,7 @@ impl App {
             Ok(_) => {
                 return self.retained_worktree_error(
                     &checkout,
-                    "The new worktree is not trusted; run Codex there.",
+                    "The new worktree is not trusted; run t3cli there.",
                 );
             }
             Err(error) => {

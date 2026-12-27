@@ -69,6 +69,19 @@ impl App {
                     self.chat_widget.show_misalignment_policy_precaution();
                 }
             }
+            AppEvent::OpenProject { root } => {
+                let previous_thread = self.chat_widget.thread_id();
+                let previous_root = app_server.replace_remote_cwd_override(Some(root));
+                crate::boxed_future!(self.start_fresh_session(
+                    tui, app_server, FreshSessionStart::NewConversation,
+                    /*initial_user_message*/ None, /*new_thread_name*/ None,
+                ))
+                .await;
+                // The old conversation is still open, so later ones belong with it.
+                if self.chat_widget.thread_id() == previous_thread {
+                    app_server.replace_remote_cwd_override(previous_root);
+                }
+            }
             AppEvent::ContinueProviderChat { thread_id } => {
                 // A queued shortcut must still refer to the locked chat on screen.
                 if self.chat_widget.thread_id() == Some(thread_id)
@@ -706,7 +719,7 @@ impl App {
                     subtitle: Some("Quitting this TUI will stop its running sessions.".into()),
                     items: vec![
                         SelectionItem {
-                            name: "Stay in Codex".into(),
+                            name: "Stay in t3cli".into(),
                             dismiss_on_select: true,
                             ..Default::default()
                         },
@@ -1633,7 +1646,7 @@ impl App {
                                     Line::from(vec!["• ".dim(), "Sandbox ready".into()]),
                                     Line::from(vec![
                                         "  ".into(),
-                                        "Codex can now safely edit files and execute commands in your computer"
+                                        "t3cli can now safely edit files and execute commands in your computer"
                                             .dark_gray(),
                                     ]),
                                 ]);

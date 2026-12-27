@@ -16,6 +16,27 @@ impl ChatWidget {
         self.bottom_pane.show_selection_view(params);
     }
 
+    pub(crate) fn open_appearance_menu(&mut self, menu: crate::appearance::menus::Menu) {
+        use crate::appearance::menus;
+        use crate::appearance::menus::Menu;
+
+        let params = match menu {
+            Menu::Theme => menus::theme_menu(),
+            Menu::Color => menus::color_menu(),
+            Menu::Background => menus::background_menu(),
+            Menu::CodeColors => return self.open_theme_picker(),
+            Menu::CustomColor { problem } => {
+                let view = menus::custom_color_prompt(problem, self.app_event_tx.clone());
+                return self.bottom_pane.show_text_prompt(view);
+            }
+            Menu::ImagePath { text, problem } => {
+                let view = menus::image_path_prompt(text, problem, self.app_event_tx.clone());
+                return self.bottom_pane.show_text_prompt(view);
+            }
+        };
+        self.bottom_pane.show_selection_view(params);
+    }
+
     pub(crate) fn open_experimental_popup(&mut self) {
         let Some(thread_id) = self.thread_id() else {
             self.add_info_message(

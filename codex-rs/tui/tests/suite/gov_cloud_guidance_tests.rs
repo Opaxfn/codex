@@ -24,7 +24,7 @@ fn gov_cloud_startup_persists_only_acknowledgment() -> Result<()> {
         );
         std::fs::write(&path, &config)?;
         let mut terminal = PtyCodex::start(&cwd, home, &args)?;
-        terminal.wait_for_screen("Using Codex with AWS GovCloud")?;
+        terminal.wait_for_screen("Using t3cli with AWS GovCloud")?;
         let original = std::fs::read_to_string(&path)?;
         let deadline = Instant::now() + STARTUP_TIMEOUT;
         loop {
@@ -36,7 +36,7 @@ fn gov_cloud_startup_persists_only_acknowledgment() -> Result<()> {
                     ensure!(status.success(), "quit exited with {status}");
                     break;
                 }
-            } else if terminal.screen_contains("OpenAI Codex") {
+            } else if terminal.screen_contains("t3cli") {
                 break;
             }
             ensure!(Instant::now() < deadline, "{action} did not complete");
@@ -54,7 +54,7 @@ fn gov_cloud_startup_persists_only_acknowledgment() -> Result<()> {
             // The saved OpenAI slug is absent from the GovCloud catalog. Wait for
             // Bedrock's display name to confirm the fresh chat finished starting.
             restarted.wait_for_screen("GPT-5.6 Terra")?;
-            assert!(!restarted.screen_contains("Using Codex with AWS GovCloud"));
+            assert!(!restarted.screen_contains("Using t3cli with AWS GovCloud"));
             let restarted_config: toml::Value = toml::from_str(&std::fs::read_to_string(&path)?)?;
             assert_eq!(restarted_config["model"], config["model"]);
         } else {

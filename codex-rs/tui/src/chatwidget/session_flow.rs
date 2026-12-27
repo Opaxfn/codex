@@ -75,7 +75,13 @@ impl ChatWidget {
             && self.initial_user_message.is_none()
             && !self.is_user_turn_pending_or_running()
         {
-            if self.show_welcome_banner && self.local_settings.tui.show_tooltips {
+            self.empty_state_animation
+                .borrow_mut()
+                .set_folder(started.session.cwd.inferred_native_path_string());
+            if self.show_welcome_banner
+                && self.local_settings.tui.show_tooltips
+                && crate::projects::launcher_command().is_none()
+            {
                 self.transcript.getting_started = Some(history_cell::getting_started());
                 self.bump_active_cell_revision();
             }

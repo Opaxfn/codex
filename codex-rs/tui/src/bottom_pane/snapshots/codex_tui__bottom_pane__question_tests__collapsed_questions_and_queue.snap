@@ -8,7 +8,7 @@ expression: "format!(\"{single}\\n\\n{batch_queued}\\n\\n{narrow}\")"
 
   ⇧← to answer
 
-› Ask Codex to do anything
+› Ask t3cli to do anything
 
 • Queued follow-up inputs
   ↳ Run the tests

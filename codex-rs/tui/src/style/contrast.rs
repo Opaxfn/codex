@@ -47,7 +47,9 @@ pub(super) fn selection_style(background: Option<(u8, u8, u8)>, level: StdoutCol
     let Some(background) = background else {
         return fallback;
     };
-    let (preferred, alternate) = if is_light(background) {
+    let (preferred, alternate) = if let Some(accent) = crate::appearance::accent() {
+        (accent, accent)
+    } else if is_light(background) {
         (super::CHATGPT_BLUE_100, super::CHATGPT_BLUE_200)
     } else {
         (super::CHATGPT_BLUE_200, super::CHATGPT_BLUE_100)

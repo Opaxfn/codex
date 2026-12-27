@@ -488,7 +488,7 @@ async fn incomplete_history_blocks_transcript_copy_save_and_replacement() -> Res
     assert_eq!(std::fs::read_to_string(backup)?, "Previous export");
     insta::assert_snapshot!(next_history_message(&mut events), @"■ Export failed: A turn started. Wait for it to finish to export the full conversation.");
     let expected =
-        "# Codex conversation\n\n## Assistant\n\nEarlier answer\n\n## Assistant\n\nNewest answer\n";
+        "# t3cli conversation\n\n## Assistant\n\nEarlier answer\n\n## Assistant\n\nNewest answer\n";
     assert_eq!(tui.clipboard.copied_text(PasteSource::Clipboard), expected);
     assert_eq!(std::fs::read_to_string(recovered)?, expected);
     Ok(())

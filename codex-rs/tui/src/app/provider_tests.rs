@@ -317,7 +317,7 @@ async fn model_discovery_warnings_are_visible_and_failure_is_once_per_switch() {
         .collect::<Vec<_>>();
     insta::assert_snapshot!(warnings.join("\n"), @r"
     ⚠ Couldn't load models from OpenAI. Using your saved model, gpt-test. Try /model to refresh.
-    ⚠ OpenAI settings changed. The model list may be out of date. Restart Codex to refresh /model.
+    ⚠ OpenAI settings changed. The model list may be out of date. Restart t3cli to refresh /model.
     ");
 }
 

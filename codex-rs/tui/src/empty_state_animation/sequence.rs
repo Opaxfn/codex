@@ -8,6 +8,9 @@ pub(super) const STATIC_OPACITY: f32 = 0.18;
 pub(super) const LOOP_SECONDS: f64 = 7.2;
 pub(super) const SPIN_DURATION: Duration = Duration::from_millis(/*millis*/ 10_800);
 
+/// One turn of the T3 mark, which ends facing forward.
+pub(super) const T3_SPIN_DURATION: Duration = Duration::from_millis(/*millis*/ 3_600);
+
 pub(super) fn static_opacity(elapsed: Duration, from: f32) -> f32 {
     STATIC_OPACITY + (from - STATIC_OPACITY) * (1.0 - progress(elapsed, STATIC_FADE)) as f32
 }

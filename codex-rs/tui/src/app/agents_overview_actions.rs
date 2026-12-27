@@ -134,7 +134,7 @@ pub(super) async fn run_lifecycle_modal<T>(
 }
 
 const ARCHIVE_SIGN_IN_ERROR: &str =
-    "Could not verify Cloud sign-in. Sign in again and reopen Codex.";
+    "Could not verify Cloud sign-in. Sign in again and reopen t3cli.";
 
 impl App {
     /// Archive through the row's connection without switching the displayed conversation.

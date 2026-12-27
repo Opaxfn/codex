@@ -78,7 +78,7 @@ impl ChatWidget {
         }
         Some(SelectionItem {
             name: format!("Watch {YEAR} recap"),
-            description: Some("Your year in Codex".into()),
+            description: Some("Your year in t3cli".into()),
             actions: vec![Box::new(|tx| tx.send(AppEvent::YearRecap(Action::Replay)))],
             dismiss_on_select: true,
             ..Default::default()
@@ -160,7 +160,7 @@ impl ChatWidget {
     fn offer_year_recap(&mut self) {
         self.year_recap = Some(State::Offered);
         self.bottom_pane.set_inline_banner(Some(ActionableBanner {
-            title: format!("Your {YEAR} Codex Recap"),
+            title: format!("Your {YEAR} t3cli Recap"),
             arrow_navigation: true,
             actions: vec![
                 SelectionItem {

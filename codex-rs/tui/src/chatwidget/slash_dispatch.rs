@@ -103,6 +103,18 @@ impl ChatWidget {
             self.bottom_pane.record_pending_slash_command_history();
             return;
         }
+        if crate::projects::find(&command.name) == Some(&command) {
+            self.app_event_tx.send(AppEvent::OpenProject {
+                root: PathBuf::from(command.id),
+            });
+            self.bottom_pane.record_pending_slash_command_history();
+            return;
+        }
+        if let Some(menu) = crate::appearance::menus::menu_for(&command) {
+            self.open_appearance_menu(menu);
+            self.bottom_pane.record_pending_slash_command_history();
+            return;
+        }
         self.picker_usage_mut().record_command(&command.name);
         self.toggle_service_tier_from_ui(command);
         self.bottom_pane.record_pending_slash_command_history();
@@ -400,11 +412,11 @@ impl ChatWidget {
                 let running = self.is_user_turn_pending_or_running();
                 let (title, warning, cancel, confirm, description) = if logout {
                     (
-                        "Log out of Codex?",
-                        "This will exit Codex and may stop the current turn.",
+                        "Log out of t3cli?",
+                        "This will exit t3cli and may stop the current turn.",
                         "No, stay signed in",
                         "Yes, log out",
-                        "Sign out and exit Codex",
+                        "Sign out and exit t3cli",
                     )
                 } else {
                     (
@@ -718,6 +730,9 @@ impl ChatWidget {
                 self.open_config_panel();
                 self.app_event_tx
                     .send(AppEvent::RefreshConfigReasoningSummary);
+            }
+            SlashCommand::Theme if crate::projects::launcher_command().is_some() => {
+                self.open_appearance_menu(crate::appearance::menus::Menu::Theme);
             }
             SlashCommand::Theme => {
                 self.open_theme_picker();

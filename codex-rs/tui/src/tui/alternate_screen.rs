@@ -239,6 +239,7 @@ impl AlternateScreen {
 
     pub(super) fn leave(&self, writer: &mut impl Write) -> Result<()> {
         let input_result = self.release_input(writer);
+        let _ = crate::appearance::release(writer);
         // A failed earlier cleanup write must not prevent the actual screen transition.
         let screen_result = execute!(writer, LeaveAlternateScreen);
         if screen_result.is_ok() {

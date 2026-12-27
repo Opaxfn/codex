@@ -589,7 +589,7 @@ pub(crate) async fn run_resume_picker_from_existing_session_with_app_servers(
         tui,
         cwd,
         local_settings,
-        /*show_all*/ false,
+        /*show_all*/ crate::projects::launcher_command().is_some(),
         backends,
         filter_owner,
         SessionPickerLaunchContext::ExistingSession {

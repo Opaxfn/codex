@@ -148,6 +148,7 @@ mod realtime_call;
 mod security_setup;
 mod worktree_browser;
 pub use custom_terminal::Terminal;
+mod appearance;
 mod assistant_directives;
 mod attachment_files;
 mod auto_review_denials;
@@ -206,6 +207,10 @@ mod open_in_codex;
 mod oss_selection;
 mod pager_overlay;
 mod projectless;
+mod projects;
+pub use projects::Launcher;
+pub use projects::Project;
+pub use projects::set_launcher;
 mod render;
 mod resume_permissions;
 mod resume_picker;
@@ -1703,7 +1708,8 @@ async fn run_ratatui_app(
             terminal_restore_guard.restore_silently();
             let _ = tui.terminal.clear();
             Ok(AppExitInfo::fatal(format!(
-                "No saved session found with ID {id_str}. Run `codex {action}` without an ID to choose from existing sessions."
+                "No saved session found with ID {id_str}. Run `{} {action}` without an ID to choose from existing sessions.",
+                projects::command_name()
             )))
         };
 

@@ -3,6 +3,7 @@ source: tui/src/chatwidget/tests/bedrock_catalog_tests.rs
 expression: "render_bottom_popup(&chat, 100)"
 ---
   Select Model and Effort
+  f favorite · / search
 
 
 › 1. GPT-6.3 Astra (Global) (current)  Our most capable and intuitive model.
@@ -16,5 +17,12 @@ expression: "render_bottom_popup(&chat, 100)"
                                        work.
   7. GPT-6 Sol (Global)                Legacy model for coding and everyday work.
   8. GPT-6 Luna (Global)               Fast and affordable model for easier tasks.
+  9. GPT-5.6 Sol (Global)              Legacy model for coding and everyday work.
+     GPT-5.6 Terra (Global)            Legacy balanced model for agentic coding.
+     GPT-5.6 Luna (Global)             Legacy fast model for simpler tasks.
+     GPT-6.3 Astra (US cross-region)   Our most capable and intuitive model.
+     GPT-6.2 Sol (US cross-region)     Fast, go-to model for coding and everyday work.
+     GPT-6.2 Astra (US cross-region)   Previous generation model for complex coding and professional
+                                       work.
 ↓
   enter select · esc back

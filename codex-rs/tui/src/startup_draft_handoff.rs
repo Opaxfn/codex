@@ -44,7 +44,7 @@ impl StartupDraftPump {
             if tokio::time::Instant::now() >= deadline {
                 return Err(io::Error::new(
                     io::ErrorKind::TimedOut,
-                    "Timed out waiting for terminal input to finish. Restart Codex and paste after startup.",
+                    "Timed out waiting for terminal input to finish. Restart t3cli and paste after startup.",
                 ));
             }
             self.run_until(

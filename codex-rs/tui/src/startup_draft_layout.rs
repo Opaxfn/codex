@@ -67,18 +67,20 @@ impl Renderable for OwnedStartupLayout<'_> {
                 let composer = (!self.pump.submission_pending)
                     .then(|| self.pump.bottom_pane.empty_state_composer())
                     .flatten();
-                self.next_frame
-                    .set(self.pump.blossom.borrow_mut().render_first_screen(
-                        area,
-                        Rect {
-                            y: header.bottom(),
-                            height: bottom.y.saturating_sub(header.bottom()),
-                            ..area
-                        },
-                        buf,
-                        composer,
-                        self.pump.motion,
-                    ));
+                let available = Rect {
+                    y: header.bottom(),
+                    height: bottom.y.saturating_sub(header.bottom()),
+                    ..area
+                };
+                let mut blossom = self.pump.blossom.borrow_mut();
+                let launcher = blossom.render_launcher_page(available, buf, self.pump.motion);
+                self.next_frame.set(launcher.or(blossom.render_first_screen(
+                    area,
+                    available,
+                    buf,
+                    composer,
+                    self.pump.motion,
+                )));
                 None
             }
             StartupDraftSessionAction::Resume => Some("  Resuming session…"),

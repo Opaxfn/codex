@@ -52,7 +52,7 @@ fn rtl_transcript_keyboard_crosses_original_mouse_anchor() {
 
 #[test]
 fn rtl_transcript_keyboard_selection_is_logical_and_mouse_selection_is_visual() {
-    let text = "אבג Codex Two זחט";
+    let text = "אבג t3cli Two זחט";
     let cell = AgentMarkdownCell::new(format!("דהו  \n{text}"), std::path::Path::new("."));
     let cells: Vec<Arc<dyn HistoryCell>> = vec![Arc::new(cell)];
     let (mut view, painted) = rtl_view(&cells);
@@ -68,14 +68,14 @@ fn rtl_transcript_keyboard_selection_is_logical_and_mouse_selection_is_visual() 
     let (mut view, _) = rtl_view(&cells);
     view.begin_selection(&cells, column('ט'), /*row*/ 1, /*clicks*/ 2);
     view.extend_selection(column('T'), /*row*/ 1);
-    assert_eq!(view.selected_text(&cells).as_deref(), Some("Codex Two זחט"));
+    assert_eq!(view.selected_text(&cells).as_deref(), Some("t3cli Two זחט"));
 
     view.begin_selection(&cells, column('ט'), /*row*/ 1, /*clicks*/ 1);
     view.extend_selection(column('T'), /*row*/ 1);
     assert!(view.begin_select_mode(&cells));
     let mode = view.select_mode.unwrap();
     let cursor = mode.cursor(view.selection.as_ref().unwrap());
-    assert_eq!(cursor.offset, "דהו\nאבג Codex ".len());
+    assert_eq!(cursor.offset, "דהו\nאבג t3cli ".len());
     let (mut view, _) = rtl_view(&cells);
     view.begin_selection(&cells, /*column*/ 0, /*row*/ 0, /*clicks*/ 1);
     view.extend_selection(view.area.width - 1, /*row*/ 0);
@@ -88,8 +88,8 @@ fn rtl_transcript_keyboard_selection_is_logical_and_mouse_selection_is_visual() 
     for (start, end, expected) in [
         ((column('ט'), 1), (view.area.width - 1, 1), text),
         ((column('א'), 1), (0, 1), text),
-        ((0, 0), (column('א'), 1), "דהו\nאבג Codex Two זחט"),
-        ((column('א'), 1), (0, 0), "דהו\nאבג Codex Two זחט"),
+        ((0, 0), (column('א'), 1), "דהו\nאבג t3cli Two זחט"),
+        ((column('א'), 1), (0, 0), "דהו\nאבג t3cli Two זחט"),
     ] {
         view.begin_selection(&cells, start.0, start.1, /*clicks*/ 1);
         view.extend_selection(end.0, end.1);

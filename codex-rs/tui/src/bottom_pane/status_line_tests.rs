@@ -113,7 +113,7 @@ fn bundled_provider_fields_reflow_on_resize() {
         "type": "row",
         "props": {"gap": 1, "rowGap": 0, "wrap": "wrap"},
         "children": [
-            {"type": "text", "props": {"color": "status-model"}, "children": ["Codex"]},
+            {"type": "text", "props": {"color": "status-model"}, "children": ["t3cli"]},
             {"type": "italic", "children": ["running"]}
         ]
     })
@@ -125,10 +125,10 @@ fn bundled_provider_fields_reflow_on_resize() {
 
     // Keep the height budget fixed while crossing the exact fit in both directions.
     for (width, expected) in [
-        (7, "Codex\nrunning"),
-        (12, "Codex\nrunning"),
-        (13, "Codex running"),
-        (12, "Codex\nrunning"),
+        (7, "t3cli\nrunning"),
+        (12, "t3cli\nrunning"),
+        (13, "t3cli running"),
+        (12, "t3cli\nrunning"),
     ] {
         let height = status.height(Size::new(width, /*height*/ 2));
         assert_eq!(

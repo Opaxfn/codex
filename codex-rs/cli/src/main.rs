@@ -74,6 +74,7 @@ mod remote_control_cmd;
 mod sandbox_setup;
 mod sandbox_uninstall;
 mod state_db_recovery;
+mod t3_cmd;
 #[cfg(not(windows))]
 mod wsl_paths;
 
@@ -142,6 +143,9 @@ struct MultitoolCli {
 enum Subcommand {
     /// Open the agent command center to browse and switch sessions.
     Agents(AgentsCommand),
+
+    /// Work with agents running on a paired T3 Code server.
+    T3(t3_cmd::T3Command),
 
     /// Internal: forward SSH stdio or a local TCP socket through an HTTP/3 CONNECT proxy.
     #[clap(hide = true)]
@@ -1208,7 +1212,34 @@ async fn dispatch_cli(
         profile_v2_for_subcommand(&interactive, subcommand)?;
     }
 
+    let mut root_remote = root_remote;
+    let mut t3_launch = None;
+    let subcommand = match subcommand {
+        Some(Subcommand::T3(command)) => {
+            if command.list_envs {
+                t3_cmd::print_environments()?;
+                return Ok(None);
+            }
+            anyhow::ensure!(
+                root_remote.is_none(),
+                "`codex t3` cannot be used with --remote"
+            );
+            let launch = t3_cmd::prepare(&command).await?;
+            root_remote = Some(launch.remote.clone());
+            interactive.cwd = Some(launch.cwd.clone());
+            interactive.resume_picker = command.resume_picker();
+            interactive.resume_session_id = command.resume_thread_id();
+            interactive.resume_show_all = command.project.is_none();
+            interactive.prompt = command.prompt;
+            t3_launch = Some(launch);
+            None
+        }
+        subcommand => subcommand,
+    };
+
     let launch_tui = move |mut interactive: TuiCli, remote, auth_token_env, arg0_paths| async move {
+        // Keeps the T3 backend running until the TUI exits.
+        let _t3_launch = t3_launch;
         interactive.configure_terminal_resume(resume_token);
         let exit_info =
             run_interactive_tui(interactive, remote, auth_token_env, arg0_paths).await?;
@@ -1253,6 +1284,7 @@ async fn dispatch_cli(
                 arg0_paths,
             )));
         }
+        Some(Subcommand::T3(_)) => unreachable!("`codex t3` was turned into a TUI launch above"),
         Some(Subcommand::TcpTunnel(args)) if args.token_file.is_some() => {
             codex_tcp_tunnel::run_ssh_proxy_from_file(args, ssh_stdout()?).await?;
         }
@@ -2507,6 +2539,7 @@ fn unsupported_subcommand_name_for_strict_config(
     match subcommand {
         None
         | Some(Subcommand::Agents(_))
+        | Some(Subcommand::T3(_))
         | Some(Subcommand::Exec(_))
         | Some(Subcommand::Review(_))
         | Some(Subcommand::ExecServer(_))

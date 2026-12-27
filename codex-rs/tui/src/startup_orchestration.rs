@@ -271,7 +271,7 @@ pub(super) async fn run_main_inner(
             && override_usage.contains("log_dir")
             && let Some(mut hint) = startup_recovery::take_migration_hint()
         {
-            hint.push_str(" If logs stay in the old folder, restart the Codex background server.");
+            hint.push_str(" If logs stay in the old folder, restart the t3cli background server.");
             startup_recovery::remember_migration_hint(hint);
         }
         if hint_on_stderr {

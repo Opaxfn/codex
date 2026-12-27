@@ -10,11 +10,16 @@ use super::geometry::EXTENT;
 use super::geometry::FIELDS;
 use super::geometry::GRID;
 use super::geometry::STEP;
+use super::geometry::T3_FIELDS;
 use super::lighting::Lighting;
 
 pub(super) const MAX_COLUMNS: u16 = 60;
 pub(super) const MAX_ROWS: u16 = 24;
 const DOT_BITS: [u8; 8] = [1, 8, 2, 16, 4, 32, 64, 128];
+/// Pixels per logo unit on the 800x550 reference canvas.
+const SCALE: f64 = 206.0;
+/// The T3 mark is much wider than it is tall, so it can be larger.
+const T3_SCALE: f64 = 300.0;
 // First three mulberry32 samples with the reference's seed 3371.
 const HALF_DEPTH: f64 = 0.1642880353482906;
 const WOBBLE: f64 = 0.11242630996974184;
@@ -33,6 +38,8 @@ pub(super) struct Cell {
 
 pub(super) struct Renderer {
     pub(super) window_size: Option<WindowSize>,
+    /// Draw the T3 mark instead of the Codex and OpenAI ones.
+    pub(super) t3: bool,
     shape: Vec<f32>,
     depth: Vec<f32>,
     colors: Vec<u32>,
@@ -45,6 +52,7 @@ impl Default for Renderer {
         let samples = usize::from(MAX_COLUMNS) * usize::from(MAX_ROWS) * 8;
         Self {
             window_size: None,
+            t3: false,
             pose: None,
             shape: vec![0.0; GRID * GRID],
             depth: vec![f32::NEG_INFINITY; samples],
@@ -81,7 +89,8 @@ impl Renderer {
         let dot_height = 550.0 / dot_rows as f64;
         // Fit the reference canvas uniformly in pixels, keeping its center fixed.
         // Without pixel dimensions, keep the original mapping onto the full dot grid.
-        let (mut scale_x, mut scale_y) = (206.0, 206.0);
+        let scale = if self.t3 { T3_SCALE } else { SCALE };
+        let (mut scale_x, mut scale_y) = (scale, scale);
         if let Some(size) = &self.window_size
             && size.columns > 0
             && size.rows > 0
@@ -102,10 +111,11 @@ impl Renderer {
         if self.pose.as_ref() == Some(&pose) {
             return &self.cells[..rows * columns];
         }
+        let fields = if self.t3 { &*T3_FIELDS } else { &*FIELDS };
         self.depth.fill(f32::NEG_INFINITY);
         for (i, value) in self.shape.iter_mut().enumerate() {
             *value =
-                (f64::from(FIELDS[0][i]) * (1.0 - blend) + f64::from(FIELDS[1][i]) * blend) as f32;
+                (f64::from(fields[0][i]) * (1.0 - blend) + f64::from(fields[1][i]) * blend) as f32;
         }
         let mut project = |[x, y, mut z]: [f64; 3], [mut nx, mut ny, mut nz]: [f64; 3]| {
             let u = x * 2.2 + y * 0.7;

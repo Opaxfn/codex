@@ -328,8 +328,8 @@ fn assert_sixel_resize_preserves_text(resized: &str) {
         .rows(/*start*/ 25, /*width*/ 15)
         .nth(3)
         .expect("text row");
-    assert_eq!(row, "Ask Codex");
-    let (before_text, _) = resized.split_once("Ask Codex").expect("prompt text");
+    assert_eq!(row, "Ask t3cli");
+    let (before_text, _) = resized.split_once("Ask t3cli").expect("prompt text");
     assert!(
         before_text.contains("\x1b[2J"),
         "missing full-screen erase before the prompt"
@@ -389,7 +389,7 @@ async fn owned_screen_sixel_resize_child() {
     tui.draw(narrow.height, |frame| {
         frame
             .buffer
-            .set_string(/*x*/ 25, /*y*/ 3, "Ask Codex", Style::default());
+            .set_string(/*x*/ 25, /*y*/ 3, "Ask t3cli", Style::default());
     })
     .expect("narrow frame");
     sprite.x = 2;

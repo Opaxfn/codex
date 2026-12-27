@@ -47,7 +47,7 @@ impl Notification {
                 format!("Approval requested: {subject}")
             }
             Notification::EditApprovalRequested { subject } => {
-                format!("Codex wants to edit {subject}")
+                format!("t3cli wants to edit {subject}")
             }
             Notification::ElicitationRequested { server_name } => {
                 format!("Approval requested by {server_name}")

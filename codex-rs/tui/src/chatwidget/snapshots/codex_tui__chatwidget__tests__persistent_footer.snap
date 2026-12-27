@@ -5,7 +5,7 @@ expression: "normalize_snapshot_paths([working, sleeping, idle].join(\"\\n\\n\")
 • Working (2m 15s • esc to interrupt)
 
 
-› Ask Codex to do anything
+› Ask t3cli to do anything
 
   GPT-5.5 persistent · /tmp/project
   ? for shortcuts                                           Persistent (2m 15s)
@@ -13,12 +13,12 @@ expression: "normalize_snapshot_paths([working, sleeping, idle].join(\"\\n\\n\")
 • Working (2m 15s • esc to interrupt)
 
 
-› Ask Codex to do anything
+› Ask t3cli to do anything
 
   GPT-5.5 persistent · /tmp/project
   ? for shortcuts                                                    ∞ Sleeping
 
-› Ask Codex to do anything
+› Ask t3cli to do anything
 
   GPT-5.5 persistent · /tmp/project
   ? for shortcuts                                                  ∞ Persistent

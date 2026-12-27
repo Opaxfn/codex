@@ -58,7 +58,7 @@ pub(super) async fn reconnect(
     model_provider_override: Option<String>,
 ) -> Result<Reconnected> {
     if matches!(target, AppServerTarget::Cloud) {
-        color_eyre::eyre::bail!("Reopen Codex to reconnect the cloud backend.");
+        color_eyre::eyre::bail!("Reopen t3cli to reconnect the cloud backend.");
     }
     let mode = target.thread_params_mode();
     if matches!(target, AppServerTarget::Embedded) {
@@ -293,12 +293,12 @@ impl App {
         // The picker can take focus mid-keystroke, and drafts may be parked in other views.
         let confirmation = SelectionViewParams {
             view_id: Some(ChatWidget::RECONNECT_DISCARD_VIEW_ID),
-            title: Some("Exit Codex?".into()),
+            title: Some("Exit t3cli?".into()),
             subtitle: Some("Any unsent work will be lost.".into()),
             allow_input_when_disconnected: true,
             items: vec![
                 SelectionItem {
-                    name: "Stay in Codex".into(),
+                    name: "Stay in t3cli".into(),
                     dismiss_on_select: true,
                     ..Default::default()
                 },
@@ -781,7 +781,7 @@ impl App {
         #[cfg(any(target_os = "windows", test))]
         if interrupted_windows_setup {
             self.chat_widget.add_error_message(
-                "Windows sandbox setup was interrupted. Restart Codex before using Agent mode."
+                "Windows sandbox setup was interrupted. Restart t3cli before using Agent mode."
                     .to_string(),
             );
         }

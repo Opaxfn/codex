@@ -114,9 +114,18 @@ impl App {
                     self.chat_widget.rollout_path(),
                 )
             };
-        let thread_id = thread_id.filter(|id| !self.threads.overview.removed_threads.contains(id));
+        let launcher = crate::projects::launcher_command();
+        // A launcher's server keeps a thread only once it has a message.
+        let is_saved = launcher.is_none()
+            || self
+                .transcript_cells
+                .iter()
+                .any(|cell| cell.as_any().is::<crate::history_cell::UserHistoryCell>());
+        let thread_id =
+            thread_id.filter(|id| is_saved && !self.threads.overview.removed_threads.contains(id));
         let disconnect_info = thread_id.and_then(|thread_id| {
             let command = match &self.app_server_target {
+                _ if let Some(command) = launcher => command.to_vec(),
                 AppServerTarget::Embedded | AppServerTarget::Cloud => return None,
                 AppServerTarget::LocalDaemon { .. } => vec!["codex".to_string()],
                 AppServerTarget::Remote { endpoint } => {
@@ -225,7 +234,9 @@ impl AppExitInfo {
                 "  {}",
                 color_command(escape_command(&resume_command)),
             ));
-            if let Some(stop_hint) = &disconnect.stop_hint {
+            if disconnect.stop_hint.is_some() && crate::projects::launcher_command().is_some() {
+                lines.push("To stop the current turn, reconnect and press esc.".to_string());
+            } else if let Some(stop_hint) = &disconnect.stop_hint {
                 let mut agents_command = disconnect.command;
                 agents_command.push("agents".to_string());
                 lines.push(format!(

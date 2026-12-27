@@ -1061,7 +1061,7 @@ fn validate_reserved_strokes(binding: &RuntimeChordBinding) -> Result<(), String
 
     if binding.conflicts_with_workspace_shortcut() {
         return Err(format!(
-            "Invalid `{path}` = `{}`: this combination can copy a selection or quit Codex. Choose a different chord or leader.",
+            "Invalid `{path}` = `{}`: this combination can copy a selection or quit t3cli. Choose a different chord or leader.",
             binding.spec
         ));
     }

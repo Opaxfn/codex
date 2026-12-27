@@ -40,7 +40,7 @@ async fn live_export_captures_streamed_markdown_once_without_ending_the_stream()
     cells.push(Arc::new(steer));
     let snapshot = chat.live_export_snapshot(&cells);
     handle_agent_message_delta(&mut chat, " line");
-    let expected = "# Codex conversation\n\n## Assistant\n\nFirst **line**\nsecond";
+    let expected = "# t3cli conversation\n\n## Assistant\n\nFirst **line**\nsecond";
     let tail = "\n\n## Activity\n\n    notice\n\n## User\n\nsteer\n";
     assert_eq!(
         render_markdown_transcript(&snapshot).unwrap(),

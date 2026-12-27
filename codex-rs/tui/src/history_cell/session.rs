@@ -44,8 +44,13 @@ pub(crate) fn with_border_with_inner_width(
 pub(crate) fn codex_title(version: &str) -> Vec<Span<'static>> {
     vec![
         ">_ ".fg(accent_color()),
-        "OpenAI Codex".bold(),
-        format!(" (v{version})").dim(),
+        "t3cli".bold(),
+        // Development builds have no version worth showing.
+        if version == "0.0.0" && crate::projects::launcher_command().is_some() {
+            "".into()
+        } else {
+            format!(" (v{version})").dim()
+        },
     ]
 }
 
@@ -214,7 +219,9 @@ pub(crate) fn new_session_info(
     let mut parts: Vec<Box<dyn HistoryCell>> = vec![Box::new(header)];
 
     if !is_first_event {
+        // Tips describe features that a launcher's server may not have.
         if local_settings.tui.show_tooltips
+            && crate::projects::launcher_command().is_none()
             && let Some(tooltips) = tooltip_override
                 .or_else(|| tooltips::get_tooltip(auth_plan, &local_settings.tui.keymap))
                 .map(|tip| TooltipHistoryCell::new(tip, &config.cwd))
@@ -244,7 +251,7 @@ pub(crate) fn getting_started() -> PlainHistoryCell {
         Line::from(vec![
             "  ".into(),
             "/init".into(),
-            " - create an AGENTS.md file with instructions for Codex".dim(),
+            " - create an AGENTS.md file with instructions for t3cli".dim(),
         ]),
         Line::from(vec![
             "  ".into(),
@@ -254,7 +261,7 @@ pub(crate) fn getting_started() -> PlainHistoryCell {
         Line::from(vec![
             "  ".into(),
             "/permissions".into(),
-            " - choose what Codex is allowed to do".dim(),
+            " - choose what t3cli is allowed to do".dim(),
         ]),
         Line::from(vec![
             "  ".into(),
@@ -380,6 +387,10 @@ impl SessionHeaderHistoryCell {
 
 impl HistoryCell for SessionHeaderHistoryCell {
     fn display_lines(&self, width: u16) -> Vec<Line<'static>> {
+        // A launcher's first page has its own logo and projects.
+        if crate::projects::launcher_command().is_some() {
+            return Vec::new();
+        }
         let width = usize::from(width);
         let mut title = vec!["  ".into()];
         title.extend(codex_title(self.version));
@@ -406,7 +417,7 @@ impl HistoryCell for SessionHeaderHistoryCell {
 
     fn raw_lines(&self) -> Vec<Line<'static>> {
         let mut lines = vec![
-            Line::from(format!("OpenAI Codex (v{})", self.version)),
+            Line::from(format!("t3cli (v{})", self.version)),
             Line::from(format!(
                 "model: {}{}",
                 self.model,

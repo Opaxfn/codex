@@ -62,7 +62,7 @@ impl Loading {
         let top = view.top + 1 + view.height.saturating_sub(3 + gap * 2) / 2;
         if time < TITLE_SECONDS {
             out.line(x, top, "1;38;2;234;176;109", &super::YEAR.to_string())?;
-            out.line(x, top + 1 + gap, "1;38;2;250;239;211", "Codex Recap")?;
+            out.line(x, top + 1 + gap, "1;38;2;250;239;211", "t3cli Recap")?;
             let subtitle = "Based on sessions saved on this device.";
             let lines = textwrap::wrap(subtitle, view.width.saturating_sub(2 * margin).max(1));
             let row = top + 2 + 2 * gap;

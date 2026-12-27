@@ -2,6 +2,7 @@
 //! Visible time pauses while hidden. Fresh conversations start settled and can replay on a click.
 
 mod geometry;
+mod launcher_page;
 mod lighting;
 mod paths;
 mod policy;
@@ -57,6 +58,8 @@ pub(crate) struct EmptyStateAnimation {
     stage: Option<Rect>,
     drafting: bool,
     replaying: bool,
+    /// The folder of the open project, on a launcher's first page.
+    folder: Option<String>,
 }
 
 impl EmptyStateAnimation {
@@ -92,6 +95,7 @@ impl EmptyStateAnimation {
         if !previous.is_eligible() {
             previous.start_fresh();
         }
+        previous.folder = self.folder.take().or(previous.folder);
         *self = previous;
     }
 
@@ -187,9 +191,9 @@ impl EmptyStateAnimation {
             }
         }
         self.static_mark = Some(static_mark);
-        let finished = self.spin_elapsed >= sequence::SPIN_DURATION;
-        let phase =
-            self.spin_elapsed.min(sequence::SPIN_DURATION).as_secs_f64() / sequence::LOOP_SECONDS;
+        let duration = spin_duration();
+        let finished = self.spin_elapsed >= duration;
+        let phase = self.spin_elapsed.min(duration).as_secs_f64() / sequence::LOOP_SECONDS;
         let settling = !finished && static_mark && self.fade_elapsed < sequence::STATIC_FADE;
         self.opacity = if finished && self.replaying {
             sequence::static_opacity(
@@ -224,6 +228,10 @@ impl EmptyStateAnimation {
         composer: Option<ComposerState>,
         motion: MotionMode,
     ) -> Option<Duration> {
+        // A launcher has its own first page.
+        if crate::projects::launcher_command().is_some() {
+            return None;
+        }
         const STAGE_ROWS: u16 = 21;
         const MIN_STAGE_ROWS: u16 = 14;
         let width = screen.width.saturating_sub(/*rhs*/ 4).min(MAX_COLUMNS);
@@ -272,8 +280,14 @@ impl EmptyStateAnimation {
             terminal_palette::StdoutColorLevel::Unknown
         };
         let background = background.unwrap_or((15, 20, 37));
-        let light = Lighting::terminal(foreground.unwrap_or((210, 221, 235)), background);
+        let foreground = foreground.unwrap_or((210, 221, 235));
+        let t3 = crate::projects::launcher_command().is_some();
+        let light = match crate::appearance::accent() {
+            Some(accent) => Lighting::accented(foreground, background, accent),
+            None => Lighting::terminal(foreground, background),
+        };
         let renderer = self.renderer.get_or_insert_default();
+        renderer.t3 = t3;
         // Recheck on grid resize, even if the capped stage stays the same size.
         // Test buffers have no associated terminal.
         if !cfg!(test) && self.measured_screen != buffer.area.as_size() {
@@ -319,6 +333,14 @@ impl EmptyStateAnimation {
                 self.painted.push((i as u16, cell.dots, target.style()));
             }
         }
+    }
+}
+
+fn spin_duration() -> Duration {
+    if crate::projects::launcher_command().is_some() {
+        sequence::T3_SPIN_DURATION
+    } else {
+        sequence::SPIN_DURATION
     }
 }
 

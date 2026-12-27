@@ -275,7 +275,7 @@ async fn unconfirmed_provider_switch_blocks_cached_choices_in_old_and_new_chats(
     *chat.model_catalog().provider_write.lock().await =
         crate::model_catalog::ProviderChange::Unconfirmed;
     chat.dismiss_stale_model_picker();
-    insta::assert_snapshot!(chat.model_picker_unavailable().unwrap(), @"Restart Codex to refresh /model. Use /exit, then run codex again.");
+    insta::assert_snapshot!(chat.model_picker_unavailable().unwrap(), @"Restart t3cli to refresh /model. Use /exit, then run t3cli again.");
     assert!(chat.no_modal_or_popup_active());
     assert!(!chat.on_models_loaded(request, Ok(vec![model])));
     for thread in [original, ThreadId::new()] {

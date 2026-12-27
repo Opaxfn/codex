@@ -440,7 +440,7 @@ async fn shortcut_action_list_leaves_room_for_the_owned_transcript() -> Result<(
                 || row.contains("Keyboard shortcuts")
                 || row.contains("resize to see all")
                 || row.contains("/keymap customize")
-                || row.contains("Ask Codex")
+                || row.contains("Ask t3cli")
                 || row.contains("esc close")
         })
         .collect::<Vec<_>>()
@@ -450,7 +450,7 @@ async fn shortcut_action_list_leaves_room_for_the_owned_transcript() -> Result<(
       Keyboard shortcuts
       … resize to see all
       /keymap customize
-    › Ask Codex to do anything
+    › Ask t3cli to do anything
       ? / esc close
     ");
 

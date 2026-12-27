@@ -29,7 +29,7 @@ fn rtl_table_wraps_cells_and_copies_in_markdown_order() {
 
     let source = "| الميزة | الوصف |\n|---|---|\n| البحث | يدعم Google Gemini اللغة العربية |";
     let cells = table_cells(format!(
-        "{source}\n| رابط | [هنا](https://x.io) |\n\n| Name | Language |\n|---|---|\n| Codex | العربية |"
+        "{source}\n| رابط | [هنا](https://x.io) |\n\n| Name | Language |\n|---|---|\n| t3cli | العربية |"
     ));
     let mut native_view = TranscriptView::default();
     let native = render(

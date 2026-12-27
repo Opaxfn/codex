@@ -110,7 +110,11 @@ pub(crate) fn commands_for_popup(
     flags: BuiltinCommandFlags,
     service_tier_commands: &[ServiceTierCommand],
 ) -> Vec<SlashCommandItem> {
-    let mut commands = Vec::new();
+    let mut commands = crate::projects::commands()
+        .iter()
+        .cloned()
+        .map(SlashCommandItem::ServiceTier)
+        .collect::<Vec<_>>();
     let tiers_enabled = flags.service_tier_commands_enabled;
     // Side conversations show unavailable commands without enabling dispatch.
     for (_, cmd) in builtins_for_input(BuiltinCommandFlags {
@@ -121,6 +125,13 @@ pub(crate) fn commands_for_popup(
             continue;
         }
         commands.push(SlashCommandItem::Builtin(cmd));
+        if cmd == SlashCommand::Theme {
+            commands.extend(
+                crate::appearance::menus::commands()
+                    .into_iter()
+                    .map(SlashCommandItem::ServiceTier),
+            );
+        }
         if cmd == SlashCommand::Model && tiers_enabled {
             commands.extend(
                 service_tier_commands
@@ -191,6 +202,15 @@ pub(crate) fn find_slash_command(
 ) -> Option<SlashCommandItem> {
     if let Some(cmd) = find_builtin_command(name, flags) {
         return Some(SlashCommandItem::Builtin(cmd));
+    }
+    if let Some(project) = crate::projects::find(name) {
+        return Some(SlashCommandItem::ServiceTier(project.clone()));
+    }
+    if let Some(command) = crate::appearance::menus::commands()
+        .into_iter()
+        .find(|command| command.name.eq_ignore_ascii_case(name))
+    {
+        return Some(SlashCommandItem::ServiceTier(command));
     }
 
     let tiers_enabled = flags.service_tier_commands_enabled;

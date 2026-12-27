@@ -192,6 +192,8 @@ pub(crate) struct SelectionItem {
     /// Primary action that also needs the physical key to guard a view transition.
     pub on_accept_key: Option<SelectionKeyAction>,
     pub secondary_action: Option<SelectionSecondaryAction>,
+    /// Stars or unstars the row. Leaves the picker open.
+    pub favorite_action: Option<SelectionSecondaryAction>,
     /// Footer hint shown while this row is selected.
     pub footer_hint: Option<Line<'static>>,
     /// Footer hint shown instead while on-demand search is active.
@@ -787,7 +789,7 @@ impl ListSelectionView {
                     let marker = if item.is_current { " (current)" } else { "" };
                     let name_with_marker = format!("{name}{marker}");
                     let is_disabled = item.is_disabled || item.disabled_reason.is_some();
-                    let wrap_prefix = if self.is_searchable {
+                    let wrap_prefix = if !self.number_keys_free() {
                         // The number keys don't work when search is enabled (since we let the
                         // numbers be used for the search query).
                         format!("{prefix} ")
@@ -812,7 +814,12 @@ impl ListSelectionView {
                         if enabled_row_number <= 9 {
                             format!("{prefix} {enabled_row_number}. ")
                         } else {
-                            let number_width = enabled_row_number.to_string().len();
+                            // The model picker keeps unnumbered rows in line with `1. `.
+                            let number_width = if item.favorite_action.is_some() {
+                                1
+                            } else {
+                                enabled_row_number.to_string().len()
+                            };
                             format!("{prefix} {}", " ".repeat(number_width + 2))
                         }
                     };
@@ -1065,6 +1072,17 @@ impl ListSelectionView {
 
     fn search_field_visible(&self) -> bool {
         self.is_searchable && self.search_active
+    }
+
+    /// Digits select rows unless search may consume them. The model picker opens search only on
+    /// request, so it keeps its number keys until then.
+    fn number_keys_free(&self) -> bool {
+        !self.is_searchable
+            || (!self.search_active
+                && self
+                    .active_items()
+                    .iter()
+                    .any(|item| item.favorite_action.is_some()))
     }
 
     fn on_demand_search_active(&self) -> bool {
@@ -1462,6 +1480,15 @@ impl BottomPaneView for ListSelectionView {
                 self.accept(SelectionActionKind::Primary, key)
             }
             _ if allow_plain_char_navigation
+                && let Some(action) = self
+                    .selected_actual_idx()
+                    .and_then(|idx| self.active_items().get(idx))
+                    .and_then(|item| item.favorite_action.as_ref())
+                    .filter(|action| action.key.is_press(key_event)) =>
+            {
+                (action.action)(&self.app_event_tx);
+            }
+            _ if allow_plain_char_navigation
                 && self
                     .selected_actual_idx()
                     .and_then(|idx| self.active_items().get(idx))
@@ -1498,7 +1525,7 @@ impl BottomPaneView for ListSelectionView {
                 code: KeyCode::Char(c),
                 modifiers,
                 ..
-            } if !self.is_searchable
+            } if self.number_keys_free()
                 && !modifiers.contains(KeyModifiers::CONTROL)
                 && !modifiers.contains(KeyModifiers::ALT) =>
             {
@@ -2225,14 +2252,14 @@ mod tests {
         let items = vec![
             SelectionItem {
                 name: "Read Only".to_string(),
-                description: Some("Codex can read files".to_string()),
+                description: Some("t3cli can read files".to_string()),
                 is_current: true,
                 dismiss_on_select: true,
                 ..Default::default()
             },
             SelectionItem {
                 name: "Full Access".to_string(),
-                description: Some("Codex can edit files".to_string()),
+                description: Some("t3cli can edit files".to_string()),
                 is_current: false,
                 dismiss_on_select: true,
                 ..Default::default()
@@ -2341,13 +2368,13 @@ mod tests {
 
     #[test]
     fn renders_blank_line_between_subtitle_and_items() {
-        let mut view = make_selection_view(Some("Switch between Codex approval presets"));
+        let mut view = make_selection_view(Some("Switch between t3cli approval presets"));
         assert_snapshot!("list_selection_spacing_with_subtitle", render_lines(&view));
 
         view.require_full_confirmation = true;
         view.picker_surface = PickerSurface::Panel;
         let compact = render_lines_in_area(&view, /*width*/ 80, /*height*/ 5);
-        assert!(compact.contains("Switch between Codex approval presets"));
+        assert!(compact.contains("Switch between t3cli approval presets"));
         assert!(compact.contains("Full Access"));
         let clipped = render_lines_in_area(&view, /*width*/ 48, /*height*/ 3);
         assert_snapshot!(clipped.trim(), @"Resize to review");
@@ -2432,7 +2459,7 @@ mod tests {
         let tx = AppEventSender::new(tx_raw);
         let items = vec![SelectionItem {
             name: "Read Only".to_string(),
-            description: Some("Codex can read files".to_string()),
+            description: Some("t3cli can read files".to_string()),
             is_current: true,
             dismiss_on_select: true,
             ..Default::default()
@@ -2464,7 +2491,7 @@ mod tests {
         let tx = AppEventSender::new(tx_raw);
         let items = vec![SelectionItem {
             name: "Read Only".to_string(),
-            description: Some("Codex can read files".to_string()),
+            description: Some("t3cli can read files".to_string()),
             is_current: false,
             dismiss_on_select: true,
             ..Default::default()
@@ -3282,7 +3309,7 @@ mod tests {
             SelectionItem {
                 name: "gpt-5.1-codex".to_string(),
                 description: Some(
-                    "Optimized for Codex. Balance of reasoning quality and coding ability."
+                    "Optimized for t3cli. Balance of reasoning quality and coding ability."
                         .to_string(),
                 ),
                 is_current: true,
@@ -3292,7 +3319,7 @@ mod tests {
             SelectionItem {
                 name: "gpt-5.1-codex-mini".to_string(),
                 description: Some(
-                    "Optimized for Codex. Cheaper, faster, but less capable.".to_string(),
+                    "Optimized for t3cli. Cheaper, faster, but less capable.".to_string(),
                 ),
                 dismiss_on_select: true,
                 ..Default::default()
@@ -3364,7 +3391,7 @@ mod tests {
             SelectionItem {
                 name: "gpt-5.1-codex".to_string(),
                 description: Some(
-                    "Optimized for Codex. Balance of reasoning quality and coding ability."
+                    "Optimized for t3cli. Balance of reasoning quality and coding ability."
                         .to_string(),
                 ),
                 is_current: true,
@@ -3374,7 +3401,7 @@ mod tests {
             SelectionItem {
                 name: "gpt-5.1-codex-mini".to_string(),
                 description: Some(
-                    "Optimized for Codex. Cheaper, faster, but less capable.".to_string(),
+                    "Optimized for t3cli. Cheaper, faster, but less capable.".to_string(),
                 ),
                 dismiss_on_select: true,
                 ..Default::default()

@@ -175,6 +175,8 @@ where
     pub last_known_cursor_pos: Position,
     /// Count of visible history rows rendered above the viewport in inline mode.
     visible_history_rows: u16,
+    /// How often the screen was erased, which also erases images that the terminal shows.
+    pub(crate) clears: usize,
     #[cfg(test)]
     screen_size_override: Option<Size>,
 }
@@ -264,6 +266,7 @@ where
             last_known_screen_size: screen_size,
             last_known_cursor_pos: cursor_pos,
             visible_history_rows: 0,
+            clears: 0,
             #[cfg(test)]
             screen_size_override: None,
         }
@@ -640,6 +643,7 @@ where
     pub(crate) fn clear_after_position(&mut self, position: Position) -> io::Result<()> {
         self.backend.set_cursor_position(position)?;
         self.backend.clear_region(ClearType::AfterCursor)?;
+        self.clears += 1;
         // Reset the back buffer to make sure the next update will redraw everything.
         self.invalidate_viewport();
         Ok(())
@@ -677,6 +681,7 @@ where
         // sequence (`CSI 2J` + `CSI H`).
         self.set_cursor_position(home)?;
         self.backend.clear_region(ClearType::All)?;
+        self.clears += 1;
         self.set_cursor_position(home)?;
         std::io::Write::flush(&mut self.backend)?;
         self.visible_history_rows = 0;
@@ -696,6 +701,7 @@ where
         // Reset scroll region + style state, home cursor, clear screen, purge scrollback.
         // The order matches the common shell `clear && printf '\\e[3J'` behavior.
         write!(self.backend, "\x1b[r\x1b[0m\x1b[H\x1b[2J\x1b[3J\x1b[H")?;
+        self.clears += 1;
         std::io::Write::flush(&mut self.backend)?;
         self.last_known_cursor_pos = Position { x: 0, y: 0 };
         self.visible_history_rows = 0;
@@ -1450,7 +1456,7 @@ mod tests {
                         Line::from(vec![
                             "›".bold(),
                             " ".into(),
-                            "Ask Codex to do anything".dim(),
+                            "Ask t3cli to do anything".dim(),
                         ]),
                     ])
                     .render(frame.area(), frame.buffer_mut());
@@ -1473,7 +1479,7 @@ mod tests {
 
 
 
-        › Ask Codex to do anything
+        › Ask t3cli to do anything
         ");
     }
 

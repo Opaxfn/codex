@@ -133,7 +133,7 @@ impl WidgetRef for &WelcomeWidget {
         lines.push(Line::from(vec![
             "  ".into(),
             "Welcome to ".into(),
-            "Codex".bold(),
+            "t3cli".bold(),
             ", OpenAI's command-line coding agent".into(),
         ]));
 

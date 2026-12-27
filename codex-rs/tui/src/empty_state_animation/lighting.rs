@@ -13,6 +13,21 @@ pub(super) struct Lighting {
 }
 
 impl Lighting {
+    /// The text colour, lit by the accent.
+    pub(super) fn accented(fg: (u8, u8, u8), bg: (u8, u8, u8), accent: (u8, u8, u8)) -> Self {
+        let channels = |(r, g, b): (u8, u8, u8)| [f64::from(r), f64::from(g), f64::from(b)];
+        let background = channels(bg);
+        let accent = channels(accent);
+        Self {
+            background,
+            key: channels(fg),
+            shadow: std::array::from_fn(|i| background[i] * 0.45 + accent[i] * 0.55),
+            fill: accent,
+            rim: accent,
+            highlight: channels(fg),
+        }
+    }
+
     pub(super) fn terminal(fg: (u8, u8, u8), bg: (u8, u8, u8)) -> Self {
         let background = [bg.0.into(), bg.1.into(), bg.2.into()];
         if is_light(bg) {

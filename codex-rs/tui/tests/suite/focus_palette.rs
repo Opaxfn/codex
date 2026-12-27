@@ -66,7 +66,7 @@ fn startup_finishes_when_launcher_restores_blocking_input() -> Result<()> {
         return Err(std::io::Error::last_os_error().into());
     }
     terminal.write_input(b"\x1b[1;1R")?;
-    while !terminal.screen_contains("OpenAI Codex") {
+    while !terminal.screen_contains("t3cli") {
         terminal.ensure_running()?;
         ensure!(Instant::now() < deadline, "startup hung on blocking input");
         terminal.read_output(Duration::from_millis(/*millis*/ 50))?;
@@ -309,17 +309,16 @@ fn default_owned_screen_entry_paints_before_sync_ends_and_exit_clears_inline_dra
     first_frame.process(&terminal.output[..end]);
     let first_contents = first_frame.screen().contents();
     ensure!(
-        first_contents.contains("OpenAI Codex")
-            && first_contents.contains("Ask Codex to do anything"),
+        first_contents.contains("t3cli") && first_contents.contains("Ask t3cli to do anything"),
         "owned-screen synchronization ended before its first complete loading frame:\n{first_contents}"
     );
     let composer_row = first_contents
         .lines()
-        .position(|line| line.contains("Ask Codex to do anything"))
+        .position(|line| line.contains("Ask t3cli to do anything"))
         .context("missing composer in first owned-screen frame")?;
     assert_eq!(
         (
-            first_contents.matches("Ask Codex to do anything").count(),
+            first_contents.matches("Ask t3cli to do anything").count(),
             first_frame.screen().cursor_position(),
             first_frame.screen().hide_cursor(),
         ),
@@ -342,7 +341,7 @@ fn quit_drains_mouse_reports_when_startup_da1_is_late() -> Result<()> {
     // The popup can show "exit Codex" after just /q. Paste the whole command as one
     // event so Enter cannot arrive while the remaining keys are buffered.
     terminal.write_input(b"\x1b[?1;2c\x1b[200~/quit\x1b[201~")?;
-    terminal.wait_for_screen("exit Codex")?;
+    terminal.wait_for_screen("exit t3cli")?;
     terminal.write_input(b"\r")?;
     check_exit_reports(&mut terminal, b"\x1b[5n", b"\x1b[0n")
 }
@@ -387,7 +386,7 @@ fn check_exit_reports(terminal: &mut PtyCodex, query: &[u8], reply: &[u8]) -> Re
     ensure!(
         !terminal
             .screen_contents()
-            .contains("Ask Codex to do anything"),
+            .contains("Ask t3cli to do anything"),
         "owned-screen exit left the inline composer visible"
     );
     Ok(())
@@ -541,7 +540,7 @@ impl PtyCodex {
             .stdout(stdout)
             .stderr(slave.try_clone()?)
             .spawn()
-            .context("start Codex in focus-test pseudo-terminal")?;
+            .context("start t3cli in focus-test pseudo-terminal")?;
 
         Ok(Self {
             master,
@@ -565,20 +564,20 @@ impl PtyCodex {
             self.read_output(Duration::from_millis(/*millis*/ 50))?;
             self.answer_startup_queries()?;
 
-            if self.palette_answered && self.screen_contains("OpenAI Codex") {
+            if self.palette_answered && self.screen_contains("t3cli") {
                 return Ok(());
             }
 
             if let Some(status) = self.child.try_wait()? {
                 bail!(
-                    "Codex exited before the focus test started ({status}); screen:\n{}",
+                    "t3cli exited before the focus test started ({status}); screen:\n{}",
                     self.screen_contents(),
                 );
             }
         }
 
         bail!(
-            "Codex did not initialize within {:?}; screen:\n{}",
+            "t3cli did not initialize within {:?}; screen:\n{}",
             STARTUP_TIMEOUT,
             self.screen_contents(),
         );
@@ -699,7 +698,7 @@ impl PtyCodex {
                 }
             }
         }
-        bail!("Codex did not exit: {}", self.screen_contents())
+        bail!("t3cli did not exit: {}", self.screen_contents())
     }
 
     fn wait_for_exit_query(&mut self, query: &[u8], deadline: Instant) -> Result<()> {
@@ -725,7 +724,7 @@ impl PtyCodex {
                 return Ok(());
             }
             if let Some(status) = self.child.try_wait()? {
-                bail!("Codex exited while waiting for {text:?} ({status})");
+                bail!("t3cli exited while waiting for {text:?} ({status})");
             }
         }
         bail!("missing {text:?}; screen:\n{}", self.screen_contents())
@@ -734,7 +733,7 @@ impl PtyCodex {
     pub(super) fn ensure_running(&mut self) -> Result<()> {
         ensure!(
             self.child.try_wait()?.is_none(),
-            "Codex exited unexpectedly; screen:\n{}",
+            "t3cli exited unexpectedly; screen:\n{}",
             self.screen_contents()
         );
         Ok(())
@@ -797,7 +796,7 @@ pub(super) fn write_test_config(codex_home: &Path, repo_root: &Path) -> Result<(
          [projects.\"{repo_root}\"]\ntrust_level = \"trusted\"\n"
     );
     std::fs::write(codex_home.join("config.toml"), config)
-        .context("write focus-test Codex configuration")?;
+        .context("write focus-test t3cli configuration")?;
     std::fs::write(
         codex_home.join("auth.json"),
         r#"{"OPENAI_API_KEY":"focus-palette-test","tokens":null,"last_refresh":null}"#,
@@ -839,7 +838,7 @@ fn ctrl_c_exits_startup_directory_trust() -> Result<()> {
         terminal.answer_startup_queries()?;
         ensure!(!terminal.screen_contains("Agent command center"));
         if let Some(status) = terminal.child.try_wait()? {
-            ensure!(status.success(), "Codex exited with {status}");
+            ensure!(status.success(), "t3cli exited with {status}");
             terminal.read_output(Duration::ZERO)?;
             ensure!(!terminal.screen_contains("Folder access"));
             assert_eq!(std::fs::read_to_string(config)?, before);
@@ -888,7 +887,7 @@ wire_api = "responses"
     }
     terminal.write_input(b"\x03")?;
     let status = terminal.wait_for_exit(deadline)?;
-    ensure!(status.success(), "Codex exited with {status}");
+    ensure!(status.success(), "t3cli exited with {status}");
     Ok(())
 }
 

@@ -1413,7 +1413,7 @@ mod tests {
         let mut stream =
             StreamController::new(Some(usize::from(width) - 2), cwd, HistoryRenderMode::Rich);
         stream.push("افتح `--file.rs` ثم ش");
-        stream.push("غل Codex 123 (مَرْحَبًا)");
+        stream.push("غل t3cli 123 (مَرْحَبًا)");
         let live_last_line = |stream: &StreamController| {
             let preview = stream.current_tail_lines();
             let tail = StreamingAgentTailCell::new(preview, stream.tail_starts_stream());
@@ -1674,7 +1674,7 @@ mod tests {
         assert!(
             rows.iter()
                 .any(|row| row.trim_end() == "alpha beta gamma del"),
-            "expected terminal soft-wrap instead of Codex word pre-wrap, rows: {rows:?}"
+            "expected terminal soft-wrap instead of t3cli word pre-wrap, rows: {rows:?}"
         );
     }
 

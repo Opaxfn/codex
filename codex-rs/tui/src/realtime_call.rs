@@ -141,7 +141,7 @@ impl Client {
                 cloud
                     .matches_voice_login(&account_id, &auth.get_token()?)
                     .await,
-                "The Cloud account changed. Reopen Codex to use voice."
+                "The Cloud account changed. Reopen t3cli to use voice."
             );
         }
         request.redirect_policy = ClientRedirectPolicy::Reject;

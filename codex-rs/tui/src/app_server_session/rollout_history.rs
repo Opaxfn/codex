@@ -489,6 +489,7 @@ impl AppServerSession {
         Self::validate_thread_response(&response.thread, thread_id)?;
         if model_settings == ResumeModelSettings::Navigate
             && self.thread_params_mode() == ThreadParamsMode::Remote
+            && crate::projects::launcher_command().is_none()
             && let Some(path) = self.remote_cwd_override()
         {
             let path = path.to_string_lossy().into_owned();

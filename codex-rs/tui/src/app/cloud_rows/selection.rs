@@ -160,7 +160,7 @@ impl App {
             rows.login_revoked.cancel();
             rows.reset();
             self.cloud_account_access_lost(owner);
-            self.add_session_picker_error("Check your Cloud sign-in and reopen Codex.".into());
+            self.add_session_picker_error("Check your Cloud sign-in and reopen t3cli.".into());
             return Ok(());
         }
         let login = Arc::downgrade(&rows.login);
@@ -324,7 +324,7 @@ impl App {
             // Don't offer unarchive against an unverified account.
             self.chat_widget.cloud_task_login = std::sync::Weak::new();
             self.chat_widget.fail_cloud_connection();
-            self.add_session_picker_error("Check your Cloud sign-in and reopen Codex.".into());
+            self.add_session_picker_error("Check your Cloud sign-in and reopen t3cli.".into());
         }
         self.finish_thread_input_drain(tui, ThreadTransition::DiscardTypeahead);
     }
