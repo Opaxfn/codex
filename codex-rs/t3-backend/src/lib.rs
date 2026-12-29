@@ -3,6 +3,7 @@
 //! T3 owns the agents, files and history. This crate speaks T3's WebSocket protocol on one side
 //! and the app-server protocol on the other, over a private Unix socket.
 
+mod connect;
 mod environments;
 mod session;
 mod t3_client;

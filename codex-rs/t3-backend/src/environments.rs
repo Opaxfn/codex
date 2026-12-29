@@ -13,6 +13,8 @@ pub struct Environment {
     pub environment_id: String,
     pub url: String,
     pub token: String,
+    #[serde(skip)]
+    pub(crate) cloud: bool,
 }
 
 #[derive(Clone, Deserialize)]

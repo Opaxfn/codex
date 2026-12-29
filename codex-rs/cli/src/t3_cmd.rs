@@ -19,6 +19,10 @@ pub(crate) struct T3Command {
     #[command(subcommand)]
     action: Option<T3Action>,
 
+    /// Use a previously paired direct connection without T3 Connect.
+    #[arg(long)]
+    direct: bool,
+
     /// Paired environment to open. Asks when several are paired.
     #[arg(long, value_name = "NAME")]
     env: Option<String>,
@@ -42,11 +46,16 @@ pub(crate) struct T3Command {
 
 #[derive(Debug, clap::Subcommand)]
 enum T3Action {
+    /// Sign in to T3 Connect and discover linked machines.
+    Login,
     /// Continue a thread, or pick one when no ID is given.
     Resume { thread_id: Option<String> },
 }
 
 impl T3Command {
+    pub(crate) fn login(&self) -> bool {
+        matches!(self.action, Some(T3Action::Login))
+    }
     pub(crate) fn resume_picker(&self) -> bool {
         self.resume || matches!(self.action, Some(T3Action::Resume { thread_id: None }))
     }
@@ -54,7 +63,7 @@ impl T3Command {
     pub(crate) fn resume_thread_id(&self) -> Option<String> {
         match &self.action {
             Some(T3Action::Resume { thread_id }) => thread_id.clone(),
-            None => None,
+            Some(T3Action::Login) | None => None,
         }
     }
 }
@@ -73,15 +82,19 @@ impl Drop for T3Launch {
     }
 }
 
-pub(crate) fn print_environments() -> anyhow::Result<()> {
-    for (name, environment) in Environments::load()?.environments {
+pub(crate) async fn print_environments(login: bool) -> anyhow::Result<()> {
+    for (name, environment) in Environments::discover(login).await?.environments {
         println!("{name}\t{}", environment.url);
     }
     Ok(())
 }
 
 pub(crate) async fn prepare(command: &T3Command) -> anyhow::Result<T3Launch> {
-    let environments = Environments::load()?;
+    let environments = if command.direct {
+        Environments::load()?
+    } else {
+        Environments::discover(false).await?
+    };
     let names = environments
         .environments
         .keys()
@@ -104,6 +117,9 @@ pub(crate) async fn prepare(command: &T3Command) -> anyhow::Result<T3Launch> {
         .with_context(|| format!("could not connect to {name}"))?;
     let cwd = PathBuf::from(&starting_project(&projects, command.project.as_deref())?.root);
     let mut launcher = vec!["t3cli".to_string()];
+    if command.direct {
+        launcher.push("--direct".to_string());
+    }
     if names.len() > 1 {
         launcher.extend(["--env".to_string(), name.clone()]);
     }

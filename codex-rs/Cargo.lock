@@ -5382,17 +5382,22 @@ name = "codex-t3-backend"
 version = "0.0.0"
 dependencies = [
  "anyhow",
+ "base64 0.22.1",
  "codex-app-server-protocol",
  "codex-uds",
  "codex-utils-rustls-provider",
  "futures",
  "pretty_assertions",
+ "reqwest 0.12.28",
+ "ring",
  "serde",
  "serde_json",
+ "tempfile",
  "tokio",
  "tokio-tungstenite",
  "url",
  "uuid",
+ "webbrowser",
 ]
 
 [[package]]

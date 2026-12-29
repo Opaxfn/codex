@@ -148,8 +148,28 @@ impl T3Client {
 }
 
 async fn open(environment: &Environment) -> anyhow::Result<Socket> {
+    // Only reuse a pairing for the same machine. Never send a saved bearer to a discovered URL.
+    if environment.cloud
+        && let Ok(local) = crate::Environments::load()
+        && let Some(paired) = local
+            .environments
+            .values()
+            .find(|item| item.environment_id == environment.environment_id)
+        && let Ok(Ok(socket)) =
+            tokio::time::timeout(Duration::from_secs(3), open_route(paired)).await
+    {
+        return Ok(socket);
+    }
+    open_route(environment).await
+}
+
+async fn open_route(environment: &Environment) -> anyhow::Result<Socket> {
     codex_utils_rustls_provider::ensure_rustls_crypto_provider();
-    let mut url = url::Url::parse(&environment.url)?.join("/ws")?;
+    let mut url = if environment.cloud {
+        crate::connect::socket_url(environment).await?
+    } else {
+        url::Url::parse(&environment.url)?.join("/ws")?
+    };
     // A token paired over HTTPS must never travel in clear text.
     anyhow::ensure!(
         url.scheme() == "https",
@@ -160,10 +180,12 @@ async fn open(environment: &Environment) -> anyhow::Result<Socket> {
     url.query_pairs_mut()
         .append_pair("orchestrationProtocol", ORCHESTRATION_PROTOCOL);
     let mut request = url.as_str().into_client_request()?;
-    request.headers_mut().insert(
-        "authorization",
-        format!("Bearer {}", environment.token).parse()?,
-    );
+    if !environment.cloud {
+        request.headers_mut().insert(
+            "authorization",
+            format!("Bearer {}", environment.token).parse()?,
+        );
+    }
     let (socket, _) = tokio::time::timeout(CONNECT_TIMEOUT, connect_async(request))
         .await
         .context("timed out connecting to T3")?

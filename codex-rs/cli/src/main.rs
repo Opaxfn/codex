@@ -1216,8 +1216,8 @@ async fn dispatch_cli(
     let mut t3_launch = None;
     let subcommand = match subcommand {
         Some(Subcommand::T3(command)) => {
-            if command.list_envs {
-                t3_cmd::print_environments()?;
+            if command.list_envs || command.login() {
+                t3_cmd::print_environments(command.login()).await?;
                 return Ok(None);
             }
             anyhow::ensure!(
