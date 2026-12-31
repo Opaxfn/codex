@@ -180,6 +180,13 @@ impl Session {
             "configRequirements/read" => {
                 Ok(json!({"supportsIndependentSpeedModes": null, "requirements": null}))
             }
+            // The ids the permission menu knows. `RuntimeMode::from_params` turns each
+            // choice into the T3 mode to save.
+            "permissionProfile/list" => Ok(json!({"data": [
+                {"id": ":read-only", "description": null, "allowed": true},
+                {"id": ":workspace", "description": null, "allowed": true},
+                {"id": ":danger-full-access", "description": null, "allowed": true},
+            ], "nextCursor": null})),
             // Folder trust only gates local config loading, which T3 owns. The user already
             // chose these folders by adding them to T3 as projects.
             "config/read" => {
@@ -363,7 +370,8 @@ impl Session {
                 .ok_or_else(|| failed("no provider is enabled on this T3 environment"))?,
             selection => selection.clone(),
         };
-        let mode = RuntimeMode::from_params(params).unwrap_or(RuntimeMode::ApprovalRequired);
+        // The UI leaves a remote server to pick permissions, so this is what new threads get.
+        let mode = RuntimeMode::from_params(params).unwrap_or(RuntimeMode::FullAccess);
         let now = std::time::SystemTime::now()
             .duration_since(std::time::UNIX_EPOCH)
             .map_or(0, |elapsed| elapsed.as_secs());
