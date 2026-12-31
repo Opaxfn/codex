@@ -265,9 +265,13 @@ impl Session {
             "turn/steer" => {
                 let text = translate::input_text(&params["input"]).map_err(failed)?;
                 let run = &params["expectedTurnId"];
+                let message = message_id(params);
+                let attachments = self
+                    .attachments(thread_id(params)?, &message, &params["input"])
+                    .await?;
                 let command = json!({
                     "type": "message.dispatch", "createdBy": "user", "creationSource": "web",
-                    "messageId": message_id(params), "text": text, "attachments": [],
+                    "messageId": message, "text": text, "attachments": attachments,
                     "dispatchMode": {"type": "steer_active", "targetRunId": run},
                 });
                 self.thread_command(params, command).await?;
@@ -290,6 +294,41 @@ impl Session {
             .first("orchestration.subscribeShell", json!({}), "snapshot")
             .await?;
         Ok(item["snapshot"].take())
+    }
+
+    /// Stores the input's images on T3 and returns the references a message carries.
+    async fn attachments(
+        &self,
+        thread_id: &str,
+        message: &str,
+        input: &Value,
+    ) -> Result<Value, RpcError> {
+        let mut uploads = Vec::new();
+        for part in array(input) {
+            let url = match part["type"].as_str() {
+                Some("image") => part["url"].as_str().unwrap_or_default().to_string(),
+                Some("localImage") => {
+                    let path = part["path"].as_str().unwrap_or_default();
+                    let bytes = tokio::fs::read(path)
+                        .await
+                        .map_err(|error| failed(format!("cannot read {path}: {error}")))?;
+                    translate::image_data_url(&bytes).map_err(failed)?
+                }
+                _ => continue,
+            };
+            uploads.push(translate::image_upload(&url, uploads.len() + 1).map_err(failed)?);
+        }
+        if uploads.is_empty() {
+            return Ok(json!([]));
+        }
+        let mut stored = self
+            .t3
+            .call(
+                "assets.persistChatAttachments",
+                json!({"threadId": thread_id, "messageId": message, "attachments": uploads}),
+            )
+            .await?;
+        Ok(stored["attachments"].take())
     }
 
     async fn thread_command(&self, params: &Value, mut command: Value) -> RpcResult {
@@ -555,10 +594,13 @@ impl Session {
         let text = translate::input_text(&params["input"]).map_err(failed)?;
         let selection = self.apply_settings(params).await?;
         let message = message_id(params);
+        let attachments = self.attachments(&id, &message, &params["input"]).await?;
         self.state()
             .turn_starts
             .insert(message.clone(), request_id.clone());
-        let sent = self.send_message(&id, &message, text, selection).await;
+        let sent = self
+            .send_message(&id, &message, text, attachments, selection)
+            .await;
         if let Err(error) = sent {
             let mut state = self.state();
             state.turn_starts.remove(&message);
@@ -583,6 +625,7 @@ impl Session {
         id: &str,
         message: &str,
         text: String,
+        attachments: Value,
         selection: Value,
     ) -> Result<(), RpcError> {
         let draft = self.state().drafts.get(id).cloned();
@@ -604,7 +647,7 @@ impl Session {
             self.t3
                 .dispatch(json!({
                     "type": "message.dispatch", "createdBy": "user", "creationSource": "web",
-                    "threadId": id, "messageId": message, "text": text, "attachments": [],
+                    "threadId": id, "messageId": message, "text": text, "attachments": attachments,
                     "modelSelection": selection, "dispatchMode": {"type": mode},
                 }))
                 .await?;
@@ -627,7 +670,7 @@ impl Session {
                     "modelSelection": selection, "runtimeMode": draft["runtimeMode"],
                     "interactionMode": draft["interactionMode"],
                     "workspaceStrategy": {"type": "root"},
-                    "initialMessage": {"messageId": message, "text": text, "attachments": []},
+                    "initialMessage": {"messageId": message, "text": text, "attachments": attachments},
                 }),
             )
             .await?;

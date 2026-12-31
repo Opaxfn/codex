@@ -87,15 +87,21 @@ fn timestamps_convert_to_unix_milliseconds() {
 }
 
 #[test]
-fn images_are_refused_instead_of_dropped() {
-    assert!(
-        input_text(
-            &json!([{"type": "text", "text": "hi"}, {"type": "localImage", "path": "/a.png"}])
-        )
-        .is_err()
-    );
+fn images_are_uploaded_and_other_attachments_are_refused() {
     assert_eq!(
-        input_text(&json!([{"type": "text", "text": "hi"}])),
-        Ok("hi".to_string())
+        input_text(&json!([{"type": "localImage", "path": "/a.png"}])),
+        Ok(String::new())
     );
+    assert!(input_text(&json!([{"type": "localAudio", "path": "/a.wav"}])).is_err());
+
+    let url = image_data_url(b"\x89PNG\r\n").expect("png");
+    assert_eq!(
+        image_upload(&url, 1),
+        Ok(json!({
+            "type": "image", "name": "image-1.png", "mimeType": "image/png",
+            "sizeBytes": 6, "dataUrl": url,
+        }))
+    );
+    assert!(image_data_url(b"plain text").is_err());
+    assert!(image_upload("https://example.com/a.png", 1).is_err());
 }

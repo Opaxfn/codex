@@ -1,8 +1,12 @@
 //! Pure conversions between T3 records and app-server protocol values.
 
+use base64::Engine;
+use base64::engine::general_purpose::STANDARD;
 use serde_json::Value;
 use serde_json::json;
 
+/// T3's limit on one image.
+const MAX_IMAGE_BYTES: usize = 10 * 1024 * 1024;
 const EFFORT_OPTIONS: [&str; 2] = ["reasoningEffort", "effort"];
 
 /// T3 permission modes, from least to most access.
@@ -196,7 +200,7 @@ pub fn models(config: &Value) -> Vec<Value> {
                 "displayName": format!("{provider_name}: {}", model["name"].as_str().unwrap_or(&id)),
                 "description": description, "modelSpecialty": null, "hidden": false,
                 "supportedReasoningEfforts": efforts, "defaultReasoningEffort": default_effort,
-                "inputModalities": ["text"], "supportsPersonality": false, "multiAgentVersion": null,
+                "inputModalities": ["text", "image"], "supportsPersonality": false, "multiAgentVersion": null,
                 "additionalSpeedTiers": [], "serviceTiers": tiers, "defaultServiceTier": null,
                 "availableAccessPrograms": null, "isDefault": is_default,
             }));
@@ -483,12 +487,61 @@ pub fn item(source: &Value, cwd: &str) -> Option<Value> {
     Some(converted)
 }
 
-/// Joins text input, and rejects kinds T3 would otherwise silently miss.
+/// An image file as a data URL, the only form T3 accepts an upload in.
+pub fn image_data_url(bytes: &[u8]) -> Result<String, String> {
+    let mime = match bytes {
+        [0x89, b'P', b'N', b'G', ..] => "image/png",
+        [0xff, 0xd8, 0xff, ..] => "image/jpeg",
+        [b'G', b'I', b'F', b'8', ..] => "image/gif",
+        [
+            b'R',
+            b'I',
+            b'F',
+            b'F',
+            _,
+            _,
+            _,
+            _,
+            b'W',
+            b'E',
+            b'B',
+            b'P',
+            ..,
+        ] => "image/webp",
+        _ => return Err("only PNG, JPEG, GIF and WebP images can be sent".to_string()),
+    };
+    Ok(format!("data:{mime};base64,{}", STANDARD.encode(bytes)))
+}
+
+/// The `assets.persistChatAttachments` entry for one image.
+pub fn image_upload(data_url: &str, position: usize) -> Result<Value, String> {
+    let (mime, data) = data_url
+        .strip_prefix("data:")
+        .and_then(|rest| rest.split_once(";base64,"))
+        .ok_or("only attached image files can be sent to T3, not image links")?;
+    let size = STANDARD
+        .decode(data)
+        .map_err(|error| format!("image is not valid base64: {error}"))?
+        .len();
+    if size > MAX_IMAGE_BYTES {
+        return Err("images must be 10 MiB or smaller".to_string());
+    }
+    let extension = mime.trim_start_matches("image/");
+    Ok(json!({
+        "type": "image", "name": format!("image-{position}.{extension}"),
+        "mimeType": mime, "sizeBytes": size, "dataUrl": data_url,
+    }))
+}
+
+/// Joins text input, and rejects kinds T3 would otherwise silently miss. Images are uploaded
+/// separately.
 pub fn input_text(input: &Value) -> Result<String, String> {
     let mut parts = Vec::new();
+    let mut has_image = false;
     for part in array(input) {
         match part["type"].as_str() {
             Some("text") => parts.push(text_of(&part["text"])),
+            Some("image" | "localImage") => has_image = true,
             Some("mention" | "skill") => {}
             kind => {
                 return Err(format!(
@@ -499,7 +552,7 @@ pub fn input_text(input: &Value) -> Result<String, String> {
         }
     }
     let text = parts.join("\n");
-    if text.trim().is_empty() {
+    if text.trim().is_empty() && !has_image {
         return Err("the message is empty".to_string());
     }
     Ok(text)
