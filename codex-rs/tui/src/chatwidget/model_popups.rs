@@ -316,8 +316,6 @@ impl ChatWidget {
         let model_ids = presets.iter().map(|preset| preset.model.clone()).collect();
         let (current_model, _) = self.selected_model_and_effort();
         for preset in presets.into_iter() {
-            let description =
-                (!preset.description.is_empty()).then_some(preset.description.to_string());
             let is_current = preset.model == current_model;
             let direct_effort = match preset.supported_reasoning_efforts.as_slice() {
                 [] => Some(preset.default_reasoning_effort.clone()),
@@ -338,17 +336,17 @@ impl ChatWidget {
                 self.session_model_shortcut(preset.model.clone(), Some(effort))
             });
             let is_favorite = favorites.contains(&preset.model);
-            // The description column already names the provider, so drop it from the name.
-            let name = description
-                .as_deref()
-                .and_then(|provider| preset.display_name.strip_prefix(provider))
-                .and_then(|rest| rest.strip_prefix(": "))
-                .unwrap_or(&preset.display_name)
-                .to_string();
-            let model = preset.model.clone();
+            // Keep T3's "Provider: Model" together even when the description is off-screen.
+            let repeats_provider = preset
+                .display_name
+                .strip_prefix(&preset.description)
+                .is_some_and(|rest| rest.starts_with(": "));
+            let description =
+                (!preset.description.is_empty() && !repeats_provider).then_some(preset.description);
+            let model = preset.model;
             items.push(SelectionItem {
                 search_value: Some(preset.display_name.clone()),
-                name,
+                name: preset.display_name,
                 // Only indent once something is starred.
                 name_prefix_spans: match (is_favorite, favorites.is_empty()) {
                     (true, _) => vec!["★ ".into()],

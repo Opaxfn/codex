@@ -4,6 +4,41 @@ use super::*;
 use pretty_assertions::assert_eq;
 
 #[tokio::test]
+async fn model_picker_keeps_provider_with_each_model_and_selects_by_id() {
+    let (mut chat, mut events, _ops) = make_chatwidget_manual(Some("droid/opus")).await;
+    let preset = |id: &str, provider: &str| {
+        let mut model = get_available_model(&chat, "gpt-5.5");
+        model.id = id.to_string();
+        model.model = id.to_string();
+        model.display_name = format!("{provider}: Opus 5.6");
+        model.description = provider.to_string();
+        model
+    };
+    let droid = preset("droid/opus", "Factory Droid");
+    let devin = preset("acpRegistry_devin/opus", "Devin");
+    chat.open_model_popup_with_presets(vec![droid, devin.clone()]);
+
+    for width in [40, 100] {
+        let popup = render_bottom_popup(&chat, width);
+        for provider in ["Factory Droid", "Devin"] {
+            assert!(popup.contains(&format!("{provider}: Opus 5.6")), "{popup}");
+            assert_eq!(popup.matches(provider).count(), 1, "{popup}");
+        }
+    }
+
+    for key in "/devin".chars() {
+        chat.handle_key_event(KeyCode::Char(key).into());
+    }
+    let filtered = render_bottom_popup(&chat, /*width*/ 40);
+    assert!(filtered.contains("Devin: Opus 5.6"), "{filtered}");
+    assert!(!filtered.contains("Factory Droid"), "{filtered}");
+    chat.handle_key_event(KeyCode::Enter.into());
+    let selected =
+        assert_matches!(events.try_recv(), Ok(AppEvent::OpenReasoningPopup { model }) => model);
+    assert_eq!(selected, devin);
+}
+
+#[tokio::test]
 async fn model_command_popup_tracks_current_display_name() {
     let (mut chat, _events, _ops) = make_chatwidget_manual(Some("provider-model")).await;
     let mut preset = get_available_model(&chat, "gpt-5.5");
